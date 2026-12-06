@@ -3,7 +3,8 @@ Retrieval ablation on BEIR SciFact using the project's own retrieval code.
 
 Compares five configurations on the same queries:
     dense          ChromaDB + all-MiniLM-L6-v2
-    bm25           rank-bm25 with the project's tokenizer
+    bm25_whitespace  rank-bm25 with the old lowercase + whitespace tokenizer (baseline)
+    bm25           rank-bm25 with the project's tokenizer (punctuation-stripped, stemmed)
     hybrid         dense + BM25 fused with reciprocal rank fusion
     dense_rerank   dense candidates reranked by the cross-encoder
     hybrid_rerank  the production pipeline (hybrid top 20, cross-encoder rerank)
@@ -34,8 +35,10 @@ from datetime import datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(ROOT)
 
+import numpy as np
 from langchain_core.documents import Document
 from langchain_chroma import Chroma
+from rank_bm25 import BM25Okapi
 
 from src.hybrid_retriever import build_bm25_index, bm25_search, reciprocal_rank_fusion
 from src.reranker import rerank
@@ -46,7 +49,8 @@ RESULTS_DIR = os.path.join(ROOT, "eval", "results")
 UKP_ZIP_URL = "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip"
 
 CANDIDATES = 20
-CONFIGS = ["dense", "bm25", "hybrid", "dense_rerank", "hybrid_rerank"]
+CONFIGS = ["dense", "bm25_whitespace", "bm25", "hybrid", "dense_rerank", "hybrid_rerank"]
+METRICS = ["recall@5", "mrr@10", "ndcg@10"]
 
 
 def _read_jsonl(raw: bytes):
@@ -155,8 +159,18 @@ def build_dense_index(docs, embedder):
     return store
 
 
-def run_query(query, store, bm25_index, docs):
+def whitespace_bm25_search(index, docs, query, k):
+    scores = index.get_scores(query.lower().split())
+    top = np.argsort(scores)[::-1][:k]
+    return [docs[i].metadata["doc_id"] for i in top if scores[i] > 0]
+
+
+def run_query(query, store, bm25_index, docs, ws_index):
     out, ms = {}, {}
+
+    t0 = time.perf_counter()
+    out["bm25_whitespace"] = whitespace_bm25_search(ws_index, docs, query, CANDIDATES)
+    ms["bm25_whitespace"] = time.perf_counter() - t0
 
     t0 = time.perf_counter()
     dense = store.similarity_search(query, k=CANDIDATES)
@@ -199,6 +213,7 @@ def main():
 
     print("Building BM25 index...")
     bm25_index = build_bm25_index(docs)
+    ws_index = BM25Okapi([d.page_content.lower().split() for d in docs])
 
     print("Building dense index (first run downloads the embedding model)...")
     embedder = get_embedder()
@@ -211,7 +226,7 @@ def main():
 
     for n, (qid, text) in enumerate(queries, 1):
         relevant = qrels[qid]
-        ranked, ms = run_query(text, store, bm25_index, docs)
+        ranked, ms = run_query(text, store, bm25_index, docs, ws_index)
         for c in CONFIGS:
             per_query[c]["recall@5"].append(recall_at(ranked[c], relevant, 5))
             per_query[c]["recall@20"].append(recall_at(ranked[c], relevant, 20))
@@ -233,13 +248,17 @@ def main():
             "p95_ms": round(sorted(m["ms"])[int(0.95 * (len(m["ms"]) - 1))], 1),
         }
 
+    pairs = [("dense", "hybrid_rerank"), ("dense_rerank", "hybrid_rerank"), ("hybrid", "hybrid_rerank"),
+             ("dense", "hybrid"), ("bm25_whitespace", "bm25")]
     comparisons = {}
-    for base in ["dense", "bm25", "hybrid", "dense_rerank"]:
-        lo, hi = paired_bootstrap(per_query[base]["recall@5"], per_query["hybrid_rerank"]["recall@5"])
-        comparisons[f"hybrid_rerank_vs_{base}_recall@5"] = {
-            "delta": round(summary["hybrid_rerank"]["recall@5"] - summary[base]["recall@5"], 4),
-            "ci95": [round(lo, 4), round(hi, 4)],
-        }
+    for base, target in pairs:
+        for metric in METRICS:
+            lo, hi = paired_bootstrap(per_query[base][metric], per_query[target][metric])
+            comparisons[f"{target}_vs_{base}_{metric}"] = {
+                "delta": round(summary[target][metric] - summary[base][metric], 4),
+                "ci95": [round(lo, 4), round(hi, 4)],
+                "significant": lo > 0 or hi < 0,
+            }
 
     os.makedirs(RESULTS_DIR, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -269,9 +288,10 @@ def main():
             f"| {c} | {s['recall@5']:.3f} | {s['recall@20']:.3f} | {s['mrr@10']:.3f} | "
             f"{s['ndcg@10']:.3f} | {s['p50_ms']:.0f} | {s['p95_ms']:.0f} |"
         )
-    lines += ["", "Paired bootstrap, 95% CI on the Recall@5 difference:", ""]
+    lines += ["", "Paired bootstrap, 95% CI on the difference (* = CI excludes zero):", ""]
     for k, v in comparisons.items():
-        lines.append(f"- {k}: {v['delta']:+.3f} [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]")
+        star = " *" if v["significant"] else ""
+        lines.append(f"- {k}: {v['delta']:+.3f} [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]{star}")
     md_path = os.path.join(RESULTS_DIR, f"retrieval_benchmark_{stamp}.md")
     with open(md_path, "w") as f:
         f.write("\n".join(lines) + "\n")
