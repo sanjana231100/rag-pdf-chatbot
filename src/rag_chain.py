@@ -16,7 +16,7 @@ import os
 
 load_dotenv()
 
-LLM_MODEL = "llama-3.3-70b-versatile"
+LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 
 store = {}
 

@@ -43,7 +43,7 @@ PDF / Knowledge Base
         ↓
   Confidence Scoring          → fallback if < 0.20
         ↓
-  LLM (Llama 3.3 via Groq)   → grounded answer
+  LLM (GPT-OSS 120B, Groq)   → grounded answer
         ↓
   Citation Verification       → LLM-as-judge per claim
   (LLM-as-judge)
@@ -55,9 +55,9 @@ PDF / Knowledge Base
 
 ## Key Features
 
-**Hybrid retrieval** — Dense semantic search (all-MiniLM-L6-v2) and BM25 sparse keyword search run in parallel. Results are fused using Reciprocal Rank Fusion. Semantic search finds conceptually similar chunks; BM25 catches exact keyword matches that embeddings miss.
+**Hybrid retrieval** — Dense semantic search (all-MiniLM-L6-v2) and BM25 sparse keyword search run in parallel. Results are fused using Reciprocal Rank Fusion. Semantic search finds conceptually similar chunks; BM25 catches exact keyword matches that embeddings miss. Tokens are lowercased, stripped of punctuation, and stemmed, so "Cells," matches "cell".
 
-**Two-stage reranking** — Hybrid search retrieves 20 candidates. A cross-encoder (ms-marco-MiniLM-L-6-v2) re-scores each (query, chunk) pair together, cutting to the top 5 most relevant. Cross-encoders are significantly more precise than bi-encoders because they see query and chunk jointly.
+**Two-stage reranking** — Hybrid search retrieves 20 candidates. A cross-encoder (ms-marco-MiniLM-L-6-v2) re-scores each (query, chunk) pair together, cutting to the top 5 most relevant. Cross-encoders see the query and chunk together, which can improve precision; see Eval Results for where it helped and where it did not.
 
 **Confidence-based fallback** — Retrieval confidence is scored before calling the LLM. If the score falls below threshold, a structured fallback response is returned instead of hallucinating. This is more useful than a fabricated answer.
 
@@ -67,27 +67,42 @@ PDF / Knowledge Base
 
 **FastAPI service layer** — REST API with `/v1/ask`, `/v1/ingest`, and `/v1/documents` endpoints. Auto-generated OpenAPI docs at `/docs`.
 
-**Automated eval framework** — 50-question golden dataset with 5 difficulty categories. Automated metrics: answer correctness, faithfulness, retrieval relevance, and citation accuracy, all scored via LLM-as-judge.
+**Automated eval framework** — A retrieval benchmark on BEIR SciFact with paired bootstrap confidence intervals, plus a resumable end-to-end eval on a 50-question HR-policy set that scores answer correctness, refusals, and claim-level grounding via LLM-as-judge.
 
 ---
 
 ## Eval Results
 
-Evaluated on a 50-question golden dataset against a company HR policy corpus:
+### Retrieval: BEIR SciFact
 
-| Metric | Score |
-|---|---|
-| Answer correctness | ~88% (straightforward) |
-| No-answer detection | 100% |
-| Faithfulness | ~65% |
-| Retrieval relevance | ~98% |
+The retrieval stack was benchmarked on BEIR SciFact (300 test queries, 5,183 documents), a public dataset with labeled relevant documents, using this project's own retrieval code. The HR-policy knowledge base is a single 7-chunk PDF, too small for a meaningful retrieval comparison.
 
-Difficulty breakdown:
-- Straightforward lookups: ~88% correctness
-- Multi-hop reasoning: ~70% correctness  
-- No-answer questions: 100% correctly identified
-- Ambiguous queries: ~50% correctness
-- Misconception correction: ~67% correctness
+| Config | Recall@5 | Recall@20 | MRR@10 | nDCG@10 | p50 ms |
+|---|---|---|---|---|---|
+| Dense only | 0.735 | 0.834 | 0.601 | 0.642 | 7 |
+| BM25, whitespace tokenizer (old) | 0.616 | 0.737 | 0.524 | 0.560 | 10 |
+| BM25, stemmed tokenizer | 0.744 | 0.856 | 0.643 | 0.678 | 8 |
+| Hybrid (RRF) | 0.748 | 0.883 | 0.665 | 0.701 | 15 |
+| Dense + rerank | 0.740 | 0.834 | 0.651 | 0.682 | 295 |
+| Hybrid + rerank (production) | 0.749 | 0.883 | 0.667 | 0.702 | 303 |
+
+What the paired bootstrap confidence intervals show:
+- Fixing the BM25 tokenizer (strip punctuation, stem) raised BM25 nDCG@10 by 0.118, a clear gain.
+- Hybrid retrieval beats dense-only by 0.059 nDCG@10 and 0.064 MRR@10, both clear gains.
+- The cross-encoder adds no significant gain on top of hybrid retrieval on SciFact (+0.000 nDCG@10) and costs about 290 ms per query. It was trained on web search queries, so it may still help more on documents like HR policies.
+- Recall@5 does not differ significantly between configurations; the gains are in ranking order.
+
+Full results: `eval/results/retrieval_benchmark_20261205_180035.md`. To rerun (no Groq tokens needed):
+
+```bash
+python eval/retrieval_benchmark.py
+```
+
+### End-to-end: 50-question HR-policy set
+
+`eval/golden_qa.json` has 50 questions across 5 categories: 25 straightforward, 10 multi-hop, 7 with no answer in the document, 5 ambiguous, and 3 built on a false premise. `eval/run_eval.py` measures answer correctness on answerable questions, correct refusals on unanswerable ones, wrongly refused questions, the share of each answer's claims supported by the retrieved chunks, and pipeline latency. It saves progress after every question and resumes after Groq rate limits.
+
+`eval/threshold_sweep.py` checks the confidence fallback without using Groq tokens. On this set, retrieval confidence overlaps heavily between answerable questions (0.135 to 0.474) and unanswerable ones (0.093 to 0.355), so no threshold separates them cleanly. The generator's own "I could not find that information" instruction handles most refusals.
 
 ---
 
@@ -99,7 +114,7 @@ Difficulty breakdown:
 | Sparse search | BM25 via rank-bm25 |
 | Vector store | ChromaDB |
 | Reranker | cross-encoder/ms-marco-MiniLM-L-6-v2 |
-| LLM | Llama 3.3 70B via Groq API (free) |
+| LLM | GPT-OSS 120B via Groq API (free), override with `LLM_MODEL` |
 | Orchestration | LangChain v1.x LCEL |
 | API | FastAPI + uvicorn |
 | Frontend | Streamlit |
@@ -145,9 +160,11 @@ uvicorn api.main:app --reload --port 8001
 docker-compose up
 ```
 
-**7. Run the eval framework:**
+**7. Run the evals:**
 ```bash
-python eval/run_eval.py
+python eval/retrieval_benchmark.py   # retrieval ablation on BEIR SciFact
+python eval/threshold_sweep.py       # fallback threshold sweep
+python eval/run_eval.py              # end-to-end eval, resumes after rate limits
 ```
 
 ---
@@ -172,7 +189,10 @@ rag-pdf-chatbot/
 │   └── citation_verifier.py   # LLM-as-judge verification
 ├── eval/
 │   ├── golden_qa.json          # 50-question dataset
-│   └── run_eval.py             # Automated eval runner
+│   ├── run_eval.py             # End-to-end eval runner (resumable)
+│   ├── retrieval_benchmark.py  # BEIR SciFact retrieval ablation
+│   ├── threshold_sweep.py      # Fallback threshold sweep, no Groq tokens
+│   └── results/                # Saved benchmark reports
 ├── scripts/
 │   └── seed_knowledge_base.py  # Knowledge base indexing
 └── data/
@@ -183,4 +203,4 @@ rag-pdf-chatbot/
 
 ## Resume Bullet
 
-> Engineered hybrid RAG pipeline combining dense vector search and BM25 sparse retrieval fused via Reciprocal Rank Fusion, with two-stage cross-encoder reranking and FastAPI service layer; supports multi-document ingestion and enterprise knowledge base mode. Built LLM-as-judge citation verification, confidence-threshold hallucination fallback, and automated eval framework (faithfulness, retrieval relevance, answer correctness) over 50-question golden dataset; deployed on HuggingFace Spaces with multi-turn memory.
+> Benchmarked 6 retrieval configurations on BEIR SciFact (300 queries, 5.2K docs) with paired bootstrap confidence intervals. Fixed a BM25 tokenization bug that raised BM25 nDCG@10 from 0.560 to 0.678, which let hybrid retrieval beat dense-only by 0.059 nDCG@10 (0.642 to 0.701). Added LLM-as-judge citation verification and a confidence-based fallback, evaluated on a 50-question HR-policy set; shipped as a FastAPI service with PDF ingestion and multi-turn memory, Dockerized on HuggingFace Spaces.
