@@ -1,13 +1,27 @@
 from rank_bm25 import BM25Okapi
 from langchain_core.documents import Document
 from typing import List
+import re
 import numpy as np
+import snowballstemmer
+
+_stemmer = snowballstemmer.stemmer("english")
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+
+
+def tokenize(text: str) -> List[str]:
+    """
+    Lowercase, split on non-alphanumerics, and stem.
+    "Cells," and "cell" both become "cell", so punctuation and plurals
+    no longer block keyword matches.
+    """
+    return _stemmer.stemWords(_TOKEN_RE.findall(text.lower()))
 
 
 def build_bm25_index(chunks: List[Document]) -> BM25Okapi:
     """
     Build a BM25 index from a list of Document chunks.
-    Tokenises each chunk by splitting on whitespace.
+    Tokenises each chunk with tokenize().
 
     Args:
         chunks: list of Document objects from ingest.py
@@ -15,7 +29,7 @@ def build_bm25_index(chunks: List[Document]) -> BM25Okapi:
     Returns:
         a BM25Okapi index ready for keyword search
     """
-    tokenised = [chunk.page_content.lower().split() for chunk in chunks]
+    tokenised = [tokenize(chunk.page_content) for chunk in chunks]
     return BM25Okapi(tokenised)
 
 
@@ -37,7 +51,7 @@ def bm25_search(
     Returns:
         list of (Document, bm25_score) tuples sorted by score descending
     """
-    tokenised_query = query.lower().split()
+    tokenised_query = tokenize(query)
     scores = bm25_index.get_scores(tokenised_query)
 
     top_k_indices = np.argsort(scores)[::-1][:k]
