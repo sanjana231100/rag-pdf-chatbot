@@ -12,7 +12,7 @@ pinned: false
 
 A Retrieval-Augmented Generation system with hybrid search, two-stage reranking, LLM-as-judge citation verification, and an evaluation harness.
 
-**Live demo:** [huggingface.co/spaces/sanjana231100/rag-pdf-chatbot](https://huggingface.co/spaces/sanjana231100/rag-pdf-chatbot) (Streamlit). The Space builds `Dockerfile` and runs `streamlit run app.py` on port 7860. It does not start FastAPI.
+**Live demo:** [huggingface.co/spaces/sanjana231100/rag-pdf-chatbot](https://huggingface.co/spaces/sanjana231100/rag-pdf-chatbot) (Streamlit). The Space builds `Dockerfile` and runs `streamlit run app.py` on port 7860. It does not start FastAPI. Knowledge base mode uses the fictional TechCorp handbook in `data/knowledge_base/kb_hr_policy.pdf`. The image indexes that file at build time, and `docker-entrypoint.sh` indexes it again at start only when the Chroma index is missing.
 
 ---
 
@@ -63,7 +63,7 @@ PDF / Knowledge Base
 
 **Citation verification** — After generation, each claim is sent to an LLM-as-judge to verify it's actually supported by the cited chunk. Only verified sources appear in the Sources panel.
 
-**Dual mode** — Personal document assistant (user uploads any PDF) and a pre-indexed knowledge base mode (docs indexed once at setup, always available).
+**Dual mode** — Personal document assistant (user uploads any PDF) and a knowledge base mode. The knowledge base is the sample handbook above, not a private company corpus. In the Docker image it is indexed before the chat starts, so that mode does not ask for an upload.
 
 **FastAPI service layer** — Optional local API with `/v1/ask`, `/v1/ingest`, and `/v1/documents`, plus OpenAPI at `/docs`. Run it with uvicorn or `docker-compose up`. The Hugging Face Space does not serve this API.
 
@@ -119,7 +119,7 @@ python eval/retrieval_benchmark.py
 | Orchestration | LangChain v1.x LCEL |
 | API | FastAPI + uvicorn (local only) |
 | Frontend | Streamlit |
-| Deployment | Hugging Face Space runs the Streamlit command in the Dockerfile. `docker-compose.yml` can start Streamlit and FastAPI locally. |
+| Deployment | Hugging Face Space runs Streamlit on port 7860. The image user is uid 1000. Chroma is written to `/data/chroma_kb` when `/data` is writable, otherwise `$HOME/chroma_kb` (`/home/user` in the image). `docker-compose.yml` can start Streamlit and FastAPI locally. |
 
 ---
 
@@ -139,11 +139,12 @@ cp .env.example .env
 # Get one free at https://console.groq.com
 ```
 
-**3. Seed the knowledge base (optional):**
+**3. Knowledge base:**
+The sample file is already in `data/knowledge_base/kb_hr_policy.pdf`. Docker indexes it for you. For a local venv, run the same script once (no Groq key):
 ```bash
-# Add PDFs to data/knowledge_base/
 python scripts/seed_knowledge_base.py
 ```
+The index lands in `/data/chroma_kb` if that directory is writable, otherwise in `$HOME/chroma_kb`. Running the script again does nothing when `chroma.sqlite3` is already there. Answering questions still needs `GROQ_API_KEY`.
 
 **4. Run the Streamlit app:**
 ```bash
@@ -160,7 +161,7 @@ uvicorn api.main:app --reload --port 8001
 ```bash
 docker-compose up
 ```
-Compose overrides the image command and starts FastAPI on port 8001 and Streamlit on port 7860. The Hugging Face Space does not use this compose file. It uses the Dockerfile command, which is Streamlit only.
+Compose overrides the image command and starts FastAPI on port 8001 and Streamlit on port 7860. Both containers still run `docker-entrypoint.sh` first, which fills an empty `chroma_kb` volume from the sample PDF. The Hugging Face Space does not use this compose file. Its command is Streamlit on port 7860, after the same entrypoint.
 
 **7. Run the evals:**
 ```bash
@@ -183,6 +184,7 @@ The suite mocks Groq and the reranker, and it does not download models.
 rag-pdf-chatbot/
 ├── app.py                      # Streamlit UI with dual mode
 ├── Dockerfile
+├── docker-entrypoint.sh        # seed the sample handbook, then start Streamlit
 ├── docker-compose.yml
 ├── LICENSE
 ├── requirements.txt
