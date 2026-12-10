@@ -1,42 +1,51 @@
 """
-Seed script for the knowledge base.
-Run once from the project root to index all PDFs in data/knowledge_base/:
+Index every PDF in data/knowledge_base/ into the Chroma collection the app loads.
 
-    python scripts/seed_knowledge_base.py
-
-This creates a persistent ChromaDB collection named "knowledge_base"
-that the app loads on startup in knowledge base mode.
+No API key. The Docker image runs this at build time. docker-entrypoint.sh
+runs it again at container start and returns immediately when the index is
+already there.
 """
 
-import sys
 import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.append(ROOT)
+
+from langchain_chroma import Chroma
 
 from src.ingest import load_and_split_pdf
-from src.vectorstore import get_embedder
-from langchain_chroma import Chroma
-import tempfile
+from src.vectorstore import KB_CHROMA_DIR, KB_COLLECTION, get_embedder
 
-KB_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "knowledge_base")
-CHROMA_DIR = os.path.join(tempfile.gettempdir(), "chroma_kb")
-COLLECTION_NAME = "knowledge_base"
+KB_DIR = os.path.join(ROOT, "data", "knowledge_base")
+
+
+def index_is_ready(persist_dir=None):
+    path = os.path.join(persist_dir or KB_CHROMA_DIR, "chroma.sqlite3")
+    try:
+        return os.path.isfile(path) and os.path.getsize(path) > 0
+    except OSError:
+        return False
 
 
 def seed():
+    persist_dir = KB_CHROMA_DIR
+    if index_is_ready(persist_dir):
+        print(f"Knowledge base already present at {persist_dir}")
+        return True
+
     print(f"\nLooking for PDFs in: {KB_DIR}")
     print("-" * 50)
 
-    if not os.path.exists(KB_DIR):
+    if not os.path.isdir(KB_DIR):
         print(f"Directory not found: {KB_DIR}")
-        print("Create data/knowledge_base/ and add PDF files to it.")
-        return
+        return False
 
-    pdf_files = [f for f in os.listdir(KB_DIR) if f.endswith(".pdf")]
-
+    pdf_files = sorted(f for f in os.listdir(KB_DIR) if f.lower().endswith(".pdf"))
     if not pdf_files:
         print("No PDF files found in data/knowledge_base/")
-        print("Add PDF files to data/knowledge_base/ and run this script again.")
-        return
+        return False
 
     print(f"Found {len(pdf_files)} PDF(s): {pdf_files}")
 
@@ -54,29 +63,32 @@ def seed():
 
     if not all_chunks:
         print("\nNo chunks created. Check your PDF files.")
-        return
+        return False
 
     print(f"\nTotal chunks: {len(all_chunks)}")
-    print("\nBuilding embeddings and indexing into ChromaDB...")
-    print("(First run downloads the embedding model ~80MB)")
+    print(f"Indexing into {persist_dir}")
+    print("(First run downloads the embedding model, about 80MB)")
     print("-" * 50)
 
-    embedder = get_embedder()
-
-    vectorstore = Chroma.from_documents(
+    os.makedirs(persist_dir, exist_ok=True)
+    Chroma.from_documents(
         documents=all_chunks,
-        embedding=embedder,
-        collection_name=COLLECTION_NAME,
-        persist_directory=CHROMA_DIR
+        embedding=get_embedder(),
+        collection_name=KB_COLLECTION,
+        persist_directory=persist_dir,
     )
 
-    print(f"\nKnowledge base indexed successfully!")
-    print(f"Collection : {COLLECTION_NAME}")
-    print(f"Location   : {CHROMA_DIR}")
+    if not index_is_ready(persist_dir):
+        print(f"Index was not written to {persist_dir}")
+        return False
+
+    print("\nKnowledge base indexed successfully.")
+    print(f"Collection : {KB_COLLECTION}")
+    print(f"Location   : {persist_dir}")
     print(f"Documents  : {len(pdf_files)}")
     print(f"Chunks     : {len(all_chunks)}")
-    print(f"\nYou can now run the app and switch to Knowledge Base mode.")
+    return True
 
 
 if __name__ == "__main__":
-    seed()
+    sys.exit(0 if seed() else 1)
