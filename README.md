@@ -185,6 +185,8 @@ rag-pdf-chatbot/
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
+├── pyproject.toml              # pytest and ruff config
+├── .github/workflows/ci.yml    # ruff and pytest on Python 3.11
 ├── api/
 │   └── main.py                 # FastAPI service layer
 ├── src/
