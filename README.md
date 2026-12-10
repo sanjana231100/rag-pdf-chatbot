@@ -184,6 +184,7 @@ rag-pdf-chatbot/
 ├── app.py                      # Streamlit UI with dual mode
 ├── Dockerfile
 ├── docker-compose.yml
+├── LICENSE
 ├── requirements.txt
 ├── pyproject.toml              # pytest and ruff config
 ├── .github/workflows/ci.yml    # ruff and pytest on Python 3.11
