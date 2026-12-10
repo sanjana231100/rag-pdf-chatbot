@@ -169,6 +169,12 @@ python eval/threshold_sweep.py       # fallback threshold sweep
 python eval/run_eval.py              # end-to-end eval, resumes after rate limits
 ```
 
+**8. Run the tests:**
+```bash
+pytest
+```
+The suite mocks Groq and the reranker, and it does not download models.
+
 ---
 
 ## Project Structure
@@ -197,6 +203,7 @@ rag-pdf-chatbot/
 │   └── results/                # Saved benchmark reports
 ├── scripts/
 │   └── seed_knowledge_base.py  # Knowledge base indexing
+├── tests/                      # Offline pytest suite
 └── data/
     └── knowledge_base/         # Pre-indexed docs
 ```
