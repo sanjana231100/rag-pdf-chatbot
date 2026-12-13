@@ -127,7 +127,10 @@ with st.sidebar:
 
             if kb_vectorstore is None:
                 st.error("Knowledge base not found.")
-                st.info("Run:\n```\npython scripts/seed_knowledge_base.py\n```")
+                st.info(
+                    "The sample handbook index is missing. From the project root:\n"
+                    "```\npython scripts/seed_knowledge_base.py\n```"
+                )
                 st.stop()
             else:
                 kb_chunks_raw = kb_vectorstore.get()

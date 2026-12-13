@@ -3,10 +3,36 @@ from langchain_huggingface import HuggingFaceEmbeddings
 import tempfile
 import os
 
-CHROMA_DIR = os.path.join(tempfile.gettempdir(), "chroma_db")
-KB_CHROMA_DIR = os.path.join(tempfile.gettempdir(), "chroma_kb")
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 KB_COLLECTION = "knowledge_base"
+
+
+def _dir_writable(path):
+    return os.path.isdir(path) and os.access(path, os.W_OK)
+
+
+def resolve_persist_dir(env_var, folder_name):
+    """
+    Pick a Chroma directory the process can write.
+
+    HF Spaces run as uid 1000. /data is used when persistent storage is
+    mounted there. Otherwise $HOME (the image sets this to /home/user).
+    /tmp is the last resort: a runtime tmpfs hides files written there
+    during docker build.
+    """
+    override = os.getenv(env_var)
+    if override:
+        return override
+    if _dir_writable("/data"):
+        return os.path.join("/data", folder_name)
+    home = os.environ.get("HOME")
+    if home and _dir_writable(home):
+        return os.path.join(home, folder_name)
+    return os.path.join(tempfile.gettempdir(), folder_name)
+
+
+CHROMA_DIR = resolve_persist_dir("CHROMA_DIR", "chroma_db")
+KB_CHROMA_DIR = resolve_persist_dir("KB_CHROMA_DIR", "chroma_kb")
 
 
 def get_embedder():

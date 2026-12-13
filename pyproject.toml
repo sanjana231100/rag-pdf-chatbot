@@ -1,0 +1,13 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+# Pyflakes and basic pycodestyle errors only. Import order, pyupgrade,
+# and unused-import nits are left alone so the existing modules stay put.
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E402", "E501", "F401", "F541", "F841"]

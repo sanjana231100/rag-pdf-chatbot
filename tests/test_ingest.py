@@ -1,0 +1,88 @@
+import os
+
+import pytest
+from langchain_core.documents import Document
+
+from src.ingest import load_and_split_pdf
+
+
+class _Loader:
+    def __init__(self, pages):
+        self._pages = pages
+
+    def load(self):
+        return self._pages
+
+
+def _patch_loader(monkeypatch, pages):
+    def factory(_path):
+        return _Loader(pages)
+
+    monkeypatch.setattr("src.ingest.PyPDFLoader", factory)
+
+
+def test_long_text_is_split_with_overlap(monkeypatch):
+    sentence = "Employees receive twenty days of paid annual leave each calendar year. "
+    pages = [Document(page_content=sentence * 40, metadata={"page": 0, "source": "policy.pdf"})]
+    _patch_loader(monkeypatch, pages)
+
+    chunks = load_and_split_pdf("policy.pdf")
+
+    assert len(chunks) > 1
+    assert all(len(chunk.page_content) <= 500 for chunk in chunks)
+    assert all(chunk.metadata["page"] == 1 for chunk in chunks)
+    # Overlap is 50 characters, snapped to the ". " separator.
+    assert chunks[0].page_content[-40:] in chunks[1].page_content or chunks[1].page_content[:40] in chunks[0].page_content
+
+
+def test_page_numbers_are_one_indexed(monkeypatch):
+    pages = [
+        Document(page_content="A" * 80, metadata={"page": 0, "source": "policy.pdf"}),
+        Document(page_content="B" * 80, metadata={"page": 4, "source": "policy.pdf"}),
+        Document(page_content="C" * 80, metadata={"source": "policy.pdf"}),
+    ]
+    _patch_loader(monkeypatch, pages)
+
+    chunks = load_and_split_pdf("policy.pdf")
+    pages_out = [chunk.metadata["page"] for chunk in chunks]
+
+    assert pages_out == [1, 5, 1]
+
+
+def test_short_extract_raises(monkeypatch):
+    pages = [Document(page_content="   too short   ", metadata={"page": 0})]
+    _patch_loader(monkeypatch, pages)
+
+    with pytest.raises(ValueError, match="Could not extract text"):
+        load_and_split_pdf("scan.pdf")
+
+
+def test_empty_pdf_raises(monkeypatch):
+    _patch_loader(monkeypatch, [])
+
+    with pytest.raises(ValueError, match="Could not extract text"):
+        load_and_split_pdf("empty.pdf")
+
+
+def test_file_like_source_is_read_and_temp_file_removed(monkeypatch):
+    seen = {}
+
+    class TrackingLoader:
+        def __init__(self, path):
+            seen["path"] = path
+            assert os.path.exists(path)
+            assert path.endswith(".pdf")
+
+        def load(self):
+            return [Document(page_content="D" * 80, metadata={"page": 0, "source": "upload.pdf"})]
+
+    monkeypatch.setattr("src.ingest.PyPDFLoader", TrackingLoader)
+
+    class Upload:
+        def read(self):
+            return b"%PDF-1.4 not a real parser input"
+
+    chunks = load_and_split_pdf(Upload())
+
+    assert chunks[0].metadata["page"] == 1
+    assert not os.path.exists(seen["path"])
