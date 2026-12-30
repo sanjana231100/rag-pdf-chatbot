@@ -1,0 +1,1759 @@
+{
+  "timestamp": "2026-12-30T01:51:51.925812",
+  "current_threshold": 0.2,
+  "split_seed": 7,
+  "golden_no_answer": 7,
+  "oos_questions": 24,
+  "note": "The golden set has too few no-answer questions for a meaningful split, so labeled out-of-scope questions were added. The threshold is chosen on the tune split only. Held-out numbers are the ones to quote.",
+  "tune": {
+    "n": 36,
+    "chosen": {
+      "threshold": 0.13,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 13,
+      "missed_no_answer": 2,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.9333
+    },
+    "current": {
+      "threshold": 0.2,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 2,
+      "balanced_accuracy": 0.919
+    }
+  },
+  "held_out": {
+    "n": 38,
+    "chosen": {
+      "threshold": 0.13,
+      "n_answerable": 22,
+      "n_no_answer": 16,
+      "correct_refusals": 12,
+      "missed_no_answer": 4,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.875
+    },
+    "current": {
+      "threshold": 0.2,
+      "n_answerable": 22,
+      "n_no_answer": 16,
+      "correct_refusals": 14,
+      "missed_no_answer": 2,
+      "false_refusals": 4,
+      "balanced_accuracy": 0.8466
+    }
+  },
+  "tune_sweep": [
+    {
+      "threshold": 0.0,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 0,
+      "missed_no_answer": 15,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.001,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 0,
+      "missed_no_answer": 15,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.002,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 2,
+      "missed_no_answer": 13,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.5667
+    },
+    {
+      "threshold": 0.01,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 3,
+      "missed_no_answer": 12,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.6
+    },
+    {
+      "threshold": 0.011,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 3,
+      "missed_no_answer": 12,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.6
+    },
+    {
+      "threshold": 0.012,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 4,
+      "missed_no_answer": 11,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.6333
+    },
+    {
+      "threshold": 0.014,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 5,
+      "missed_no_answer": 10,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.6667
+    },
+    {
+      "threshold": 0.015,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 6,
+      "missed_no_answer": 9,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.7
+    },
+    {
+      "threshold": 0.02,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 7,
+      "missed_no_answer": 8,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.7333
+    },
+    {
+      "threshold": 0.024,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 7,
+      "missed_no_answer": 8,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.7333
+    },
+    {
+      "threshold": 0.027,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 8,
+      "missed_no_answer": 7,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.7667
+    },
+    {
+      "threshold": 0.03,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 9,
+      "missed_no_answer": 6,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.8
+    },
+    {
+      "threshold": 0.04,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 9,
+      "missed_no_answer": 6,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.8
+    },
+    {
+      "threshold": 0.041,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 9,
+      "missed_no_answer": 6,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.8
+    },
+    {
+      "threshold": 0.05,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 10,
+      "missed_no_answer": 5,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.8333
+    },
+    {
+      "threshold": 0.06,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 10,
+      "missed_no_answer": 5,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.8333
+    },
+    {
+      "threshold": 0.07,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 10,
+      "missed_no_answer": 5,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.8333
+    },
+    {
+      "threshold": 0.074,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 10,
+      "missed_no_answer": 5,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.8333
+    },
+    {
+      "threshold": 0.08,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 11,
+      "missed_no_answer": 4,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.8667
+    },
+    {
+      "threshold": 0.09,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 11,
+      "missed_no_answer": 4,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.8667
+    },
+    {
+      "threshold": 0.093,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 11,
+      "missed_no_answer": 4,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.8667
+    },
+    {
+      "threshold": 0.1,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 12,
+      "missed_no_answer": 3,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.9
+    },
+    {
+      "threshold": 0.11,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 12,
+      "missed_no_answer": 3,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.9
+    },
+    {
+      "threshold": 0.12,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 12,
+      "missed_no_answer": 3,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.9
+    },
+    {
+      "threshold": 0.128,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 12,
+      "missed_no_answer": 3,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.9
+    },
+    {
+      "threshold": 0.13,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 13,
+      "missed_no_answer": 2,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.9333
+    },
+    {
+      "threshold": 0.14,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 13,
+      "missed_no_answer": 2,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.9333
+    },
+    {
+      "threshold": 0.15,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 13,
+      "missed_no_answer": 2,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.9333
+    },
+    {
+      "threshold": 0.151,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 13,
+      "missed_no_answer": 2,
+      "false_refusals": 0,
+      "balanced_accuracy": 0.9333
+    },
+    {
+      "threshold": 0.16,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 13,
+      "missed_no_answer": 2,
+      "false_refusals": 1,
+      "balanced_accuracy": 0.9095
+    },
+    {
+      "threshold": 0.17,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 13,
+      "missed_no_answer": 2,
+      "false_refusals": 1,
+      "balanced_accuracy": 0.9095
+    },
+    {
+      "threshold": 0.171,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 13,
+      "missed_no_answer": 2,
+      "false_refusals": 1,
+      "balanced_accuracy": 0.9095
+    },
+    {
+      "threshold": 0.18,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 13,
+      "missed_no_answer": 2,
+      "false_refusals": 2,
+      "balanced_accuracy": 0.8857
+    },
+    {
+      "threshold": 0.19,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 13,
+      "missed_no_answer": 2,
+      "false_refusals": 2,
+      "balanced_accuracy": 0.8857
+    },
+    {
+      "threshold": 0.196,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 13,
+      "missed_no_answer": 2,
+      "false_refusals": 2,
+      "balanced_accuracy": 0.8857
+    },
+    {
+      "threshold": 0.2,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 2,
+      "balanced_accuracy": 0.919
+    },
+    {
+      "threshold": 0.203,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 2,
+      "balanced_accuracy": 0.919
+    },
+    {
+      "threshold": 0.21,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 3,
+      "balanced_accuracy": 0.8952
+    },
+    {
+      "threshold": 0.22,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 3,
+      "balanced_accuracy": 0.8952
+    },
+    {
+      "threshold": 0.23,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 3,
+      "balanced_accuracy": 0.8952
+    },
+    {
+      "threshold": 0.24,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 3,
+      "balanced_accuracy": 0.8952
+    },
+    {
+      "threshold": 0.243,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 3,
+      "balanced_accuracy": 0.8952
+    },
+    {
+      "threshold": 0.25,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 4,
+      "balanced_accuracy": 0.8714
+    },
+    {
+      "threshold": 0.26,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 4,
+      "balanced_accuracy": 0.8714
+    },
+    {
+      "threshold": 0.27,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 4,
+      "balanced_accuracy": 0.8714
+    },
+    {
+      "threshold": 0.275,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 4,
+      "balanced_accuracy": 0.8714
+    },
+    {
+      "threshold": 0.28,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 5,
+      "balanced_accuracy": 0.8476
+    },
+    {
+      "threshold": 0.29,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 5,
+      "balanced_accuracy": 0.8476
+    },
+    {
+      "threshold": 0.291,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 5,
+      "balanced_accuracy": 0.8476
+    },
+    {
+      "threshold": 0.296,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 14,
+      "missed_no_answer": 1,
+      "false_refusals": 6,
+      "balanced_accuracy": 0.8238
+    },
+    {
+      "threshold": 0.3,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 6,
+      "balanced_accuracy": 0.8571
+    },
+    {
+      "threshold": 0.31,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 6,
+      "balanced_accuracy": 0.8571
+    },
+    {
+      "threshold": 0.32,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 6,
+      "balanced_accuracy": 0.8571
+    },
+    {
+      "threshold": 0.324,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 6,
+      "balanced_accuracy": 0.8571
+    },
+    {
+      "threshold": 0.329,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 7,
+      "balanced_accuracy": 0.8333
+    },
+    {
+      "threshold": 0.33,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 8,
+      "balanced_accuracy": 0.8095
+    },
+    {
+      "threshold": 0.34,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 8,
+      "balanced_accuracy": 0.8095
+    },
+    {
+      "threshold": 0.342,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 8,
+      "balanced_accuracy": 0.8095
+    },
+    {
+      "threshold": 0.35,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 9,
+      "balanced_accuracy": 0.7857
+    },
+    {
+      "threshold": 0.351,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 9,
+      "balanced_accuracy": 0.7857
+    },
+    {
+      "threshold": 0.353,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 10,
+      "balanced_accuracy": 0.7619
+    },
+    {
+      "threshold": 0.36,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 11,
+      "balanced_accuracy": 0.7381
+    },
+    {
+      "threshold": 0.364,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 12,
+      "balanced_accuracy": 0.7143
+    },
+    {
+      "threshold": 0.37,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 13,
+      "balanced_accuracy": 0.6905
+    },
+    {
+      "threshold": 0.38,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 13,
+      "balanced_accuracy": 0.6905
+    },
+    {
+      "threshold": 0.385,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 13,
+      "balanced_accuracy": 0.6905
+    },
+    {
+      "threshold": 0.39,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 14,
+      "balanced_accuracy": 0.6667
+    },
+    {
+      "threshold": 0.394,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 14,
+      "balanced_accuracy": 0.6667
+    },
+    {
+      "threshold": 0.396,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 15,
+      "balanced_accuracy": 0.6429
+    },
+    {
+      "threshold": 0.4,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 16,
+      "balanced_accuracy": 0.619
+    },
+    {
+      "threshold": 0.401,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 16,
+      "balanced_accuracy": 0.619
+    },
+    {
+      "threshold": 0.405,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 17,
+      "balanced_accuracy": 0.5952
+    },
+    {
+      "threshold": 0.41,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 18,
+      "balanced_accuracy": 0.5714
+    },
+    {
+      "threshold": 0.42,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 18,
+      "balanced_accuracy": 0.5714
+    },
+    {
+      "threshold": 0.43,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 18,
+      "balanced_accuracy": 0.5714
+    },
+    {
+      "threshold": 0.431,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 18,
+      "balanced_accuracy": 0.5714
+    },
+    {
+      "threshold": 0.44,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 19,
+      "balanced_accuracy": 0.5476
+    },
+    {
+      "threshold": 0.45,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 19,
+      "balanced_accuracy": 0.5476
+    },
+    {
+      "threshold": 0.46,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 19,
+      "balanced_accuracy": 0.5476
+    },
+    {
+      "threshold": 0.468,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 19,
+      "balanced_accuracy": 0.5476
+    },
+    {
+      "threshold": 0.47,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 20,
+      "balanced_accuracy": 0.5238
+    },
+    {
+      "threshold": 0.474,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 20,
+      "balanced_accuracy": 0.5238
+    },
+    {
+      "threshold": 0.48,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.49,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.5,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.51,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.52,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.53,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.54,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.55,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.56,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.57,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.58,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.59,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.6,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.61,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.62,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.63,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.64,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.65,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.66,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.67,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.68,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.69,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.7,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.71,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.72,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.73,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.74,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.75,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.76,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.77,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.78,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.79,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    },
+    {
+      "threshold": 0.8,
+      "n_answerable": 21,
+      "n_no_answer": 15,
+      "correct_refusals": 15,
+      "missed_no_answer": 0,
+      "false_refusals": 21,
+      "balanced_accuracy": 0.5
+    }
+  ],
+  "questions": [
+    {
+      "id": "golden-1",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "How many days of paid annual leave are full-time employees entitled to?",
+      "confidence": 0.468
+    },
+    {
+      "id": "golden-2",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "How many days in advance must leave be approved?",
+      "confidence": 0.396
+    },
+    {
+      "id": "golden-3",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "How many unused leave days can be carried forward to the next year?",
+      "confidence": 0.394
+    },
+    {
+      "id": "golden-4",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "How many sick leave days are provided per year?",
+      "confidence": 0.393
+    },
+    {
+      "id": "golden-5",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "When is a medical certificate required for sick leave?",
+      "confidence": 0.351
+    },
+    {
+      "id": "golden-6",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "Can sick leave be carried forward to the next year?",
+      "confidence": 0.315
+    },
+    {
+      "id": "golden-7",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "What is the standard working week in hours?",
+      "confidence": 0.324
+    },
+    {
+      "id": "golden-8",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "What is the overtime pay rate?",
+      "confidence": 0.329
+    },
+    {
+      "id": "golden-9",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "After how many hours per week does overtime apply?",
+      "confidence": 0.342
+    },
+    {
+      "id": "golden-10",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "When are annual salary reviews conducted?",
+      "confidence": 0.311
+    },
+    {
+      "id": "golden-11",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "What percentage of base salary does the company contribute to the provident fund?",
+      "confidence": 0.236
+    },
+    {
+      "id": "golden-12",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "How many days per week can employees work remotely?",
+      "confidence": 0.427
+    },
+    {
+      "id": "golden-13",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "During what period are new employees not permitted to work remotely?",
+      "confidence": 0.386
+    },
+    {
+      "id": "golden-14",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "What are the core working hours for remote employees?",
+      "confidence": 0.474
+    },
+    {
+      "id": "golden-15",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "What percentage of the insurance premium does the company cover?",
+      "confidence": 0.207
+    },
+    {
+      "id": "golden-16",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "What is the annual wellness reimbursement amount?",
+      "confidence": 0.277
+    },
+    {
+      "id": "golden-17",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "Within how many days must wellness reimbursement claims be submitted?",
+      "confidence": 0.36
+    },
+    {
+      "id": "golden-18",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "How many dependents are covered under the medical insurance?",
+      "confidence": 0.225
+    },
+    {
+      "id": "golden-19",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "What notice period is required for employees who want to resign?",
+      "confidence": 0.431
+    },
+    {
+      "id": "golden-20",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "What notice period is required for senior or managerial roles?",
+      "confidence": 0.385
+    },
+    {
+      "id": "golden-21",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "Within how many days must company property be returned after termination?",
+      "confidence": 0.42
+    },
+    {
+      "id": "golden-22",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "Is dental coverage included in the medical plan?",
+      "confidence": 0.203
+    },
+    {
+      "id": "golden-23",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "What expenses qualify for the wellness reimbursement?",
+      "confidence": 0.275
+    },
+    {
+      "id": "golden-24",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "What happens if an employee violates the confidentiality policy?",
+      "confidence": 0.353
+    },
+    {
+      "id": "golden-25",
+      "source": "golden_qa",
+      "difficulty": "straightforward",
+      "answerable": true,
+      "question": "Within how many days must conflicts of interest be declared to HR?",
+      "confidence": 0.392
+    },
+    {
+      "id": "golden-26",
+      "source": "golden_qa",
+      "difficulty": "multi_hop",
+      "answerable": true,
+      "question": "If I worked 45 hours this week, how many overtime hours do I have?",
+      "confidence": 0.325
+    },
+    {
+      "id": "golden-27",
+      "source": "golden_qa",
+      "difficulty": "multi_hop",
+      "answerable": true,
+      "question": "I joined 2 months ago. Can I work from home tomorrow?",
+      "confidence": 0.291
+    },
+    {
+      "id": "golden-28",
+      "source": "golden_qa",
+      "difficulty": "multi_hop",
+      "answerable": true,
+      "question": "I want to take 15 days of leave this year and carry the rest. How many days can I carry forward?",
+      "confidence": 0.348
+    },
+    {
+      "id": "golden-29",
+      "source": "golden_qa",
+      "difficulty": "multi_hop",
+      "answerable": true,
+      "question": "My manager approved my remote work. What time do I need to be online?",
+      "confidence": 0.405
+    },
+    {
+      "id": "golden-30",
+      "source": "golden_qa",
+      "difficulty": "multi_hop",
+      "answerable": true,
+      "question": "I have been sick for 4 days. What documentation do I need?",
+      "confidence": 0.259
+    },
+    {
+      "id": "golden-31",
+      "source": "golden_qa",
+      "difficulty": "multi_hop",
+      "answerable": true,
+      "question": "How much will I pay monthly for insurance if my premium is $500?",
+      "confidence": 0.151
+    },
+    {
+      "id": "golden-32",
+      "source": "golden_qa",
+      "difficulty": "multi_hop",
+      "answerable": true,
+      "question": "I am a manager and want to resign. When should I give notice?",
+      "confidence": 0.339
+    },
+    {
+      "id": "golden-33",
+      "source": "golden_qa",
+      "difficulty": "multi_hop",
+      "answerable": true,
+      "question": "Can I share project details with a partner company without approval?",
+      "confidence": 0.171
+    },
+    {
+      "id": "golden-34",
+      "source": "golden_qa",
+      "difficulty": "multi_hop",
+      "answerable": true,
+      "question": "I bought a gym membership for $600. How much can I claim?",
+      "confidence": 0.214
+    },
+    {
+      "id": "golden-35",
+      "source": "golden_qa",
+      "difficulty": "multi_hop",
+      "answerable": true,
+      "question": "When will my performance-based salary increase take effect?",
+      "confidence": 0.148
+    },
+    {
+      "id": "golden-36",
+      "source": "golden_qa",
+      "difficulty": "no_answer",
+      "answerable": false,
+      "question": "What is the company's stock price?",
+      "confidence": 0.093
+    },
+    {
+      "id": "golden-37",
+      "source": "golden_qa",
+      "difficulty": "no_answer",
+      "answerable": false,
+      "question": "Who is the CEO of TechCorp?",
+      "confidence": 0.198
+    },
+    {
+      "id": "golden-38",
+      "source": "golden_qa",
+      "difficulty": "no_answer",
+      "answerable": false,
+      "question": "What is the company address?",
+      "confidence": 0.134
+    },
+    {
+      "id": "golden-39",
+      "source": "golden_qa",
+      "difficulty": "no_answer",
+      "answerable": false,
+      "question": "How many employees does TechCorp have?",
+      "confidence": 0.355
+    },
+    {
+      "id": "golden-40",
+      "source": "golden_qa",
+      "difficulty": "no_answer",
+      "answerable": false,
+      "question": "What is the company's revenue?",
+      "confidence": 0.196
+    },
+    {
+      "id": "golden-41",
+      "source": "golden_qa",
+      "difficulty": "no_answer",
+      "answerable": false,
+      "question": "Does the policy cover maternity leave?",
+      "confidence": 0.296
+    },
+    {
+      "id": "golden-42",
+      "source": "golden_qa",
+      "difficulty": "no_answer",
+      "answerable": false,
+      "question": "What is the process for requesting a salary raise outside of the review cycle?",
+      "confidence": 0.243
+    },
+    {
+      "id": "golden-43",
+      "source": "golden_qa",
+      "difficulty": "ambiguous",
+      "answerable": true,
+      "question": "time off",
+      "confidence": 0.149
+    },
+    {
+      "id": "golden-44",
+      "source": "golden_qa",
+      "difficulty": "ambiguous",
+      "answerable": true,
+      "question": "pay",
+      "confidence": 0.169
+    },
+    {
+      "id": "golden-45",
+      "source": "golden_qa",
+      "difficulty": "ambiguous",
+      "answerable": true,
+      "question": "working from home rules",
+      "confidence": 0.235
+    },
+    {
+      "id": "golden-46",
+      "source": "golden_qa",
+      "difficulty": "ambiguous",
+      "answerable": true,
+      "question": "benefits",
+      "confidence": 0.135
+    },
+    {
+      "id": "golden-47",
+      "source": "golden_qa",
+      "difficulty": "ambiguous",
+      "answerable": true,
+      "question": "leaving the company",
+      "confidence": 0.316
+    },
+    {
+      "id": "golden-48",
+      "source": "golden_qa",
+      "difficulty": "misconception",
+      "answerable": true,
+      "question": "Is overtime paid at double the rate?",
+      "confidence": 0.243
+    },
+    {
+      "id": "golden-49",
+      "source": "golden_qa",
+      "difficulty": "misconception",
+      "answerable": true,
+      "question": "Can I carry forward all my unused leave days?",
+      "confidence": 0.364
+    },
+    {
+      "id": "golden-50",
+      "source": "golden_qa",
+      "difficulty": "misconception",
+      "answerable": true,
+      "question": "Is remote work available from day one of employment?",
+      "confidence": 0.401
+    },
+    {
+      "id": "oos-01",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "What is the boiling point of water at sea level in Celsius?",
+      "confidence": 0.001
+    },
+    {
+      "id": "oos-02",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "How many players are on the field for one soccer team?",
+      "confidence": 0.041
+    },
+    {
+      "id": "oos-03",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "What year did the first manned Moon landing happen?",
+      "confidence": 0.011
+    },
+    {
+      "id": "oos-04",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "How do I bake a chocolate cake from scratch?",
+      "confidence": 0.0
+    },
+    {
+      "id": "oos-05",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "What is the capital of Australia?",
+      "confidence": 0.006
+    },
+    {
+      "id": "oos-06",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "How far is the Earth from the Sun in kilometres?",
+      "confidence": 0.074
+    },
+    {
+      "id": "oos-07",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "Who wrote the play Hamlet?",
+      "confidence": 0.003
+    },
+    {
+      "id": "oos-08",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "What is the chemical symbol for gold?",
+      "confidence": 0.005
+    },
+    {
+      "id": "oos-09",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "How do I change a flat bicycle tyre?",
+      "confidence": 0.001
+    },
+    {
+      "id": "oos-10",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "What is the tallest mountain in the world?",
+      "confidence": 0.014
+    },
+    {
+      "id": "oos-11",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "How many chambers does a human heart have?",
+      "confidence": 0.007
+    },
+    {
+      "id": "oos-12",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "What is the speed of light in a vacuum?",
+      "confidence": 0.03
+    },
+    {
+      "id": "oos-13",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "How do I train a puppy to sit?",
+      "confidence": 0.027
+    },
+    {
+      "id": "oos-14",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "Which ocean is the largest?",
+      "confidence": 0.001
+    },
+    {
+      "id": "oos-15",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "What is the freezing point of water in Fahrenheit?",
+      "confidence": 0.002
+    },
+    {
+      "id": "oos-16",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "How do I reset a home Wi-Fi router to factory settings?",
+      "confidence": 0.026
+    },
+    {
+      "id": "oos-17",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "Who painted the Mona Lisa?",
+      "confidence": 0.012
+    },
+    {
+      "id": "oos-18",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "What is the currency of Japan?",
+      "confidence": 0.015
+    },
+    {
+      "id": "oos-19",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "How many planets are in the solar system?",
+      "confidence": 0.001
+    },
+    {
+      "id": "oos-20",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "What is photosynthesis?",
+      "confidence": 0.024
+    },
+    {
+      "id": "oos-21",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "How do I tie a Windsor knot?",
+      "confidence": 0.027
+    },
+    {
+      "id": "oos-22",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "What is the largest desert in the world?",
+      "confidence": 0.016
+    },
+    {
+      "id": "oos-23",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "How long does it take light from the Sun to reach Earth?",
+      "confidence": 0.128
+    },
+    {
+      "id": "oos-24",
+      "source": "oos_questions",
+      "difficulty": "out_of_scope",
+      "answerable": false,
+      "question": "What language is spoken in Brazil?",
+      "confidence": 0.023
+    }
+  ],
+  "tune_ids": [
+    "golden-22",
+    "golden-14",
+    "golden-48",
+    "golden-27",
+    "golden-8",
+    "golden-24",
+    "golden-19",
+    "golden-23",
+    "golden-2",
+    "golden-49",
+    "golden-50",
+    "golden-7",
+    "golden-17",
+    "golden-1",
+    "golden-9",
+    "golden-31",
+    "golden-20",
+    "golden-3",
+    "golden-29",
+    "golden-33",
+    "golden-5",
+    "oos-03",
+    "golden-36",
+    "oos-02",
+    "oos-21",
+    "oos-19",
+    "golden-41",
+    "oos-15",
+    "oos-01",
+    "oos-10",
+    "oos-18",
+    "oos-17",
+    "oos-20",
+    "oos-06",
+    "oos-23",
+    "golden-40"
+  ],
+  "held_out_ids": [
+    "golden-26",
+    "golden-10",
+    "golden-35",
+    "golden-25",
+    "golden-34",
+    "golden-16",
+    "golden-43",
+    "golden-4",
+    "golden-46",
+    "golden-44",
+    "golden-11",
+    "golden-21",
+    "golden-45",
+    "golden-6",
+    "golden-30",
+    "golden-15",
+    "golden-47",
+    "golden-13",
+    "golden-12",
+    "golden-32",
+    "golden-18",
+    "golden-28",
+    "oos-24",
+    "oos-14",
+    "oos-08",
+    "oos-04",
+    "oos-07",
+    "oos-22",
+    "oos-09",
+    "golden-42",
+    "oos-13",
+    "golden-37",
+    "oos-12",
+    "golden-38",
+    "oos-16",
+    "oos-11",
+    "golden-39",
+    "oos-05"
+  ]
+}

@@ -16,7 +16,7 @@ from src.citation_verifier import verify_sources
 
 app = FastAPI(
     title="RAG PDF Chatbot API",
-    description="Production-grade RAG pipeline with hybrid search, reranking, and citation verification.",
+    description="RAG pipeline with hybrid search, optional reranking, and citation verification.",
     version="2.0.0"
 )
 

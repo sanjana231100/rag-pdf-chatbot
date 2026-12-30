@@ -1,0 +1,146 @@
+[
+  {
+    "id": "oos-01",
+    "question": "What is the boiling point of water at sea level in Celsius?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-02",
+    "question": "How many players are on the field for one soccer team?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-03",
+    "question": "What year did the first manned Moon landing happen?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-04",
+    "question": "How do I bake a chocolate cake from scratch?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-05",
+    "question": "What is the capital of Australia?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-06",
+    "question": "How far is the Earth from the Sun in kilometres?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-07",
+    "question": "Who wrote the play Hamlet?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-08",
+    "question": "What is the chemical symbol for gold?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-09",
+    "question": "How do I change a flat bicycle tyre?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-10",
+    "question": "What is the tallest mountain in the world?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-11",
+    "question": "How many chambers does a human heart have?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-12",
+    "question": "What is the speed of light in a vacuum?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-13",
+    "question": "How do I train a puppy to sit?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-14",
+    "question": "Which ocean is the largest?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-15",
+    "question": "What is the freezing point of water in Fahrenheit?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-16",
+    "question": "How do I reset a home Wi-Fi router to factory settings?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-17",
+    "question": "Who painted the Mona Lisa?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-18",
+    "question": "What is the currency of Japan?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-19",
+    "question": "How many planets are in the solar system?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-20",
+    "question": "What is photosynthesis?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-21",
+    "question": "How do I tie a Windsor knot?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-22",
+    "question": "What is the largest desert in the world?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-23",
+    "question": "How long does it take light from the Sun to reach Earth?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  },
+  {
+    "id": "oos-24",
+    "question": "What language is spoken in Brazil?",
+    "label": "out_of_scope",
+    "note": "Not covered by the sample handbook. Added because the golden set has only 7 no-answer questions."
+  }
+]

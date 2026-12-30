@@ -1,0 +1,53 @@
+{
+  "timestamp": "2026-12-30T03:08:25.590086",
+  "dataset": "BEIR SciFact test",
+  "source": "ukp:scifact.zip",
+  "num_docs": 5183,
+  "num_queries": 300,
+  "candidates": 20,
+  "note": "hybrid vs hybrid with whole identifier tokens; earlier six-config SciFact files are unchanged",
+  "summary": {
+    "hybrid": {
+      "recall@5": 0.7478,
+      "recall@20": 0.8833,
+      "mrr@10": 0.6649,
+      "ndcg@10": 0.7011,
+      "p50_ms": 53.6,
+      "p95_ms": 96.2
+    },
+    "hybrid_ids": {
+      "recall@5": 0.7534,
+      "recall@20": 0.89,
+      "mrr@10": 0.6664,
+      "ndcg@10": 0.7028,
+      "p50_ms": 53.7,
+      "p95_ms": 96.8
+    }
+  },
+  "comparisons": {
+    "hybrid_ids_vs_hybrid_recall@5": {
+      "delta": 0.0056,
+      "ci95": [
+        -0.0022,
+        0.0167
+      ],
+      "significant": false
+    },
+    "hybrid_ids_vs_hybrid_mrr@10": {
+      "delta": 0.0015,
+      "ci95": [
+        -0.0078,
+        0.0103
+      ],
+      "significant": false
+    },
+    "hybrid_ids_vs_hybrid_ndcg@10": {
+      "delta": 0.0017,
+      "ci95": [
+        -0.0063,
+        0.0098
+      ],
+      "significant": false
+    }
+  }
+}

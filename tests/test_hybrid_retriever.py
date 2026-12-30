@@ -1,6 +1,7 @@
 from langchain_core.documents import Document
 
 from src.hybrid_retriever import (
+    KEEP_WHOLE_IDS,
     bm25_search,
     build_bm25_index,
     hybrid_search,
@@ -16,12 +17,26 @@ def _doc(text, **meta):
 LEAVE = _doc("Annual leave is twenty days for full-time employees.", name="leave")
 LUNCH = _doc("The cafeteria serves lunch on weekdays.", name="lunch")
 SICK = _doc("Sick leave requires a medical certificate after three days.", name="sick")
+ETCH = _doc("Tool ETCH-07 is locked after alarm E-104.", name="etch")
+BAKE = _doc("The oven uses tool ETCH and code 07 separately.", name="bake")
 
 
 def test_tokenize_stems_and_strips_punctuation():
     assert tokenize("Cells,") == ["cell"]
     assert tokenize("ERROR-404.") == ["error", "404"]
     assert tokenize("running employees") == ["run", "employe"]
+    assert KEEP_WHOLE_IDS is False
+    assert tokenize("ETCH-07") == ["etch", "07"]
+
+
+def test_tokenize_can_keep_whole_identifiers():
+    tokens = tokenize("Check ETCH-07 and MQRC_NOT_AUTHORIZED.", keep_whole_ids=True)
+    assert "etch" in tokens
+    assert "07" in tokens
+    assert "etch-07" in tokens
+    assert "mqrc_not_authorized" in tokens
+    assert tokenize("CVE-2017-3156", keep_whole_ids=True)[-1] == "cve-2017-3156"
+    assert tokenize("version 4.1.1.1", keep_whole_ids=True)[-1] == "4.1.1.1"
 
 
 def test_bm25_ranks_keyword_match_first():
@@ -34,6 +49,17 @@ def test_bm25_ranks_keyword_match_first():
     assert results[0][0].metadata["name"] == "leave"
     assert results[0][1] > 0
     assert all(score > 0 for _doc, score in results)
+
+
+def test_bm25_whole_id_prefers_the_unsplit_identifier():
+    fillers = [_doc(f"Unrelated handbook sentence {i} about lunch.", name=f"fill-{i}") for i in range(8)]
+    chunks = fillers + [BAKE, ETCH]
+    index = build_bm25_index(chunks, keep_whole_ids=True)
+
+    results = bm25_search(index, chunks, "ETCH-07", k=2, keep_whole_ids=True)
+
+    assert results
+    assert results[0][0].metadata["name"] == "etch"
 
 
 def test_bm25_drops_zero_score_chunks():

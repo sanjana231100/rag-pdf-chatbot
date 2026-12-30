@@ -9,7 +9,7 @@ from langchain_core.retrievers import BaseRetriever
 from langchain_core.documents import Document
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from src.hybrid_retriever import hybrid_search, build_bm25_index
-from src.reranker import rerank
+from src.reranker import rerank, reranker_enabled
 from dotenv import load_dotenv
 from typing import List
 import os
@@ -55,8 +55,9 @@ class HybridRetriever(BaseRetriever):
             query,
             top_n=20
         )
-        reranked = rerank(query, candidates, top_k=5)
-        return reranked
+        if reranker_enabled():
+            return rerank(query, candidates, top_k=5)
+        return candidates[:5]
 
 
 def build_rag_chain(vectorstore, chunks):

@@ -29,3 +29,6 @@ env/
 
 # HuggingFace model cache (large, auto-downloaded)
 .cache/
+
+# Downloaded eval corpora (scripts fetch these; do not commit)
+eval/.cache/

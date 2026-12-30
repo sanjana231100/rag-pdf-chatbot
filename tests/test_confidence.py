@@ -48,10 +48,10 @@ def test_score_search_errors_return_half():
 
 
 def test_fallback_threshold_is_exclusive():
-    assert CONFIDENCE_THRESHOLD == 0.20
+    assert CONFIDENCE_THRESHOLD == 0.13
     assert should_fallback(0.0) is True
-    assert should_fallback(0.199) is True
-    assert should_fallback(0.20) is False
+    assert should_fallback(0.129) is True
+    assert should_fallback(0.13) is False
     assert should_fallback(0.75) is False
 
 
