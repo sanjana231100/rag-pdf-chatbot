@@ -34,7 +34,7 @@ def test_ask_below_threshold_does_not_call_the_llm(client, monkeypatch):
         raise AssertionError("LLM ask should not run on fallback")
 
     monkeypatch.setattr("api.main.ask", boom)
-    monkeypatch.setattr("api.main.score_retrieval_confidence", lambda _vs, _q: 0.19)
+    monkeypatch.setattr("api.main.score_retrieval_confidence", lambda _vs, _q: 0.12)
     _sessions["s"] = {"vectorstore": object(), "chain": object(), "chunks": [], "filename": "policy.pdf"}
 
     response = client.post("/v1/ask", json={"question": "parental leave", "session_id": "s"})
@@ -42,14 +42,14 @@ def test_ask_below_threshold_does_not_call_the_llm(client, monkeypatch):
     assert response.status_code == 200
     body = response.json()
     assert body["is_fallback"] is True
-    assert body["confidence"] == 0.19
+    assert body["confidence"] == 0.12
     assert body["verified_sources"] == []
     assert "parental leave" in body["answer"]
 
 
 def test_ask_at_threshold_returns_verified_sources(client, monkeypatch):
     doc = Document(page_content="A" * 400, metadata={"source": "/tmp/hr policy.pdf", "page": 3})
-    monkeypatch.setattr("api.main.score_retrieval_confidence", lambda _vs, _q: 0.20)
+    monkeypatch.setattr("api.main.score_retrieval_confidence", lambda _vs, _q: 0.13)
     monkeypatch.setattr(
         "api.main.ask",
         lambda _chain, question, session_id="default": {

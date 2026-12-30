@@ -1,7 +1,9 @@
 from langchain_core.documents import Document
 from typing import List, Dict
 
-CONFIDENCE_THRESHOLD = 0.20
+# Chosen on the tune split in eval/results/threshold_sweep_20261230_015151.
+# Held-out balanced accuracy was 0.875 at 0.13 and 0.847 at 0.20.
+CONFIDENCE_THRESHOLD = 0.13
 
 
 def score_retrieval_confidence(
