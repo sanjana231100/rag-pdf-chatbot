@@ -1,6 +1,6 @@
 from langchain_core.documents import Document
 
-from src.reranker import rerank
+from src.reranker import rerank, reranker_enabled
 
 
 class _FakeEncoder:
@@ -11,6 +11,15 @@ class _FakeEncoder:
     def predict(self, pairs):
         self.pairs = pairs
         return self.scores
+
+
+def test_reranker_is_off_unless_the_env_flag_is_set(monkeypatch):
+    monkeypatch.delenv("USE_RERANKER", raising=False)
+    assert reranker_enabled() is False
+    monkeypatch.setenv("USE_RERANKER", "false")
+    assert reranker_enabled() is False
+    monkeypatch.setenv("USE_RERANKER", "true")
+    assert reranker_enabled() is True
 
 
 def test_empty_candidates_do_not_load_the_model(monkeypatch):

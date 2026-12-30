@@ -1,35 +1,51 @@
 from rank_bm25 import BM25Okapi
 from langchain_core.documents import Document
-from typing import List
+from typing import List, Optional
 import re
 import numpy as np
 import snowballstemmer
 
 _stemmer = snowballstemmer.stemmer("english")
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
+# Hyphen, underscore, dot, or slash joining two alphanumeric runs: ETCH-07,
+# MQRC_NOT_AUTHORIZED, CVE-2017-3156, 4.1.1.1, managesdk.sh.
+_ID_RE = re.compile(r"[a-z0-9]+(?:[-_./][a-z0-9]+)+")
+
+# TechQA and SciFact intervals for this option both include zero, so it stays off.
+KEEP_WHOLE_IDS = False
 
 
-def tokenize(text: str) -> List[str]:
+def tokenize(text: str, keep_whole_ids: Optional[bool] = None) -> List[str]:
     """
     Lowercase, split on non-alphanumerics, and stem.
     "Cells," and "cell" both become "cell", so punctuation and plurals
     no longer block keyword matches.
+
+    When keep_whole_ids is true, also keep the unsplit identifier
+    (etch-07 as well as etch and 07). The default follows KEEP_WHOLE_IDS.
     """
-    return _stemmer.stemWords(_TOKEN_RE.findall(text.lower()))
+    if keep_whole_ids is None:
+        keep_whole_ids = KEEP_WHOLE_IDS
+    lowered = text.lower()
+    tokens = _stemmer.stemWords(_TOKEN_RE.findall(lowered))
+    if keep_whole_ids:
+        tokens.extend(_ID_RE.findall(lowered))
+    return tokens
 
 
-def build_bm25_index(chunks: List[Document]) -> BM25Okapi:
+def build_bm25_index(chunks: List[Document], keep_whole_ids: Optional[bool] = None) -> BM25Okapi:
     """
     Build a BM25 index from a list of Document chunks.
     Tokenises each chunk with tokenize().
 
     Args:
         chunks: list of Document objects from ingest.py
+        keep_whole_ids: override KEEP_WHOLE_IDS for this index
 
     Returns:
         a BM25Okapi index ready for keyword search
     """
-    tokenised = [tokenize(chunk.page_content) for chunk in chunks]
+    tokenised = [tokenize(chunk.page_content, keep_whole_ids=keep_whole_ids) for chunk in chunks]
     return BM25Okapi(tokenised)
 
 
@@ -37,7 +53,8 @@ def bm25_search(
     bm25_index: BM25Okapi,
     chunks: List[Document],
     query: str,
-    k: int = 20
+    k: int = 20,
+    keep_whole_ids: Optional[bool] = None
 ) -> List[tuple]:
     """
     Run BM25 keyword search over the chunks.
@@ -51,7 +68,7 @@ def bm25_search(
     Returns:
         list of (Document, bm25_score) tuples sorted by score descending
     """
-    tokenised_query = tokenize(query)
+    tokenised_query = tokenize(query, keep_whole_ids=keep_whole_ids)
     scores = bm25_index.get_scores(tokenised_query)
 
     top_k_indices = np.argsort(scores)[::-1][:k]
@@ -108,7 +125,8 @@ def hybrid_search(
     bm25_index: BM25Okapi,
     chunks: List[Document],
     query: str,
-    top_n: int = 20
+    top_n: int = 20,
+    keep_whole_ids: Optional[bool] = None
 ) -> List[Document]:
     """
     Full hybrid search pipeline: semantic + BM25 + RRF fusion.
@@ -125,7 +143,7 @@ def hybrid_search(
     """
     semantic_results = vectorstore.similarity_search(query, k=top_n)
 
-    bm25_results = bm25_search(bm25_index, chunks, query, k=top_n)
+    bm25_results = bm25_search(bm25_index, chunks, query, k=top_n, keep_whole_ids=keep_whole_ids)
 
     fused_results = reciprocal_rank_fusion(
         semantic_results,

@@ -1,10 +1,20 @@
 from sentence_transformers import CrossEncoder
 from langchain_core.documents import Document
 from typing import List
+import os
 
 RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 _reranker = None
+
+
+def reranker_enabled() -> bool:
+    """
+    The app and API leave the cross-encoder off unless USE_RERANKER is set.
+    Evaluation scripts call rerank() directly and do not use this flag.
+    """
+    value = os.getenv("USE_RERANKER", "false").strip().lower()
+    return value in {"1", "true", "yes", "on"}
 
 
 def get_reranker() -> CrossEncoder:

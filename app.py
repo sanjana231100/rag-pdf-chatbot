@@ -5,6 +5,7 @@ from src.vectorstore import build_vectorstore, load_knowledge_base
 from src.rag_chain import build_rag_chain, ask, store
 from src.confidence import score_retrieval_confidence, should_fallback, build_fallback_response
 from src.citation_verifier import verify_sources
+from src.reranker import reranker_enabled
 
 st.set_page_config(
     page_title="PDF Chatbot",
@@ -13,7 +14,7 @@ st.set_page_config(
 )
 
 st.title("📄 PDF Chatbot")
-st.caption("Production-grade RAG with hybrid search, cross-encoder reranking, and citation verification.")
+st.caption("RAG with hybrid search, optional cross-encoder reranking, and citation verification.")
 
 
 def render_sources(sources, unverified=None):
@@ -159,7 +160,7 @@ with st.sidebar:
     st.divider()
     st.subheader("Pipeline")
     st.caption("🔍 Hybrid: semantic + BM25")
-    st.caption("🎯 Reranker: cross-encoder")
+    st.caption("🎯 Reranker: on" if reranker_enabled() else "🎯 Reranker: off")
     st.caption("✅ Citations: LLM-as-judge")
     st.caption("📊 Confidence scoring")
 
@@ -226,7 +227,7 @@ if question := st.chat_input("Ask something about your document..."):
             unverified_sources = []
             debug_info["fallback"] = True
         else:
-            with st.spinner("Retrieving and reranking chunks..."):
+            with st.spinner("Retrieving chunks..."):
                 result = ask(
                     st.session_state.chain,
                     question,
