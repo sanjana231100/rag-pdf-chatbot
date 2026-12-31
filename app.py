@@ -1,6 +1,7 @@
 import streamlit as st
 import os
 from src.ingest import load_and_split_pdf
+from src.table_ingest import citation_label
 from src.vectorstore import build_vectorstore, load_knowledge_base
 from src.rag_chain import build_rag_chain, ask, store
 from src.confidence import score_retrieval_confidence, should_fallback, build_fallback_response
@@ -30,9 +31,12 @@ def render_sources(sources, unverified=None):
 
     with st.expander(f"✅ Verified sources ({len(unique_sources)} chunks)"):
         for i, doc in enumerate(unique_sources):
-            source = os.path.basename(doc.metadata.get("source", "unknown"))
-            page = doc.metadata.get("page", "?")
-            st.markdown(f"**{source} — page {page}**")
+            if doc.metadata.get("chunk_type") == "table":
+                st.markdown(f"**{citation_label(doc.metadata)}**")
+            else:
+                source = os.path.basename(doc.metadata.get("source", "unknown"))
+                page = doc.metadata.get("page", "?")
+                st.markdown(f"**{source} — page {page}**")
             st.caption(doc.page_content[:350] + "...")
             if i < len(unique_sources) - 1:
                 st.divider()
@@ -41,9 +45,12 @@ def render_sources(sources, unverified=None):
         with st.expander(f"⚠️ Unverified sources ({len(unverified)} chunks)"):
             st.caption("Retrieved but don't directly support the answer.")
             for doc in unverified:
-                source = os.path.basename(doc.metadata.get("source", "unknown"))
-                page = doc.metadata.get("page", "?")
-                st.markdown(f"**{source} — page {page}**")
+                if doc.metadata.get("chunk_type") == "table":
+                    st.markdown(f"**{citation_label(doc.metadata)}**")
+                else:
+                    source = os.path.basename(doc.metadata.get("source", "unknown"))
+                    page = doc.metadata.get("page", "?")
+                    st.markdown(f"**{source} — page {page}**")
                 st.caption(doc.page_content[:200] + "...")
 
 
