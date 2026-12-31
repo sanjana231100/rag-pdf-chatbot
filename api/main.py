@@ -9,6 +9,7 @@ import tempfile
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.ingest import load_and_split_pdf
+from src.table_ingest import citation_label
 from src.vectorstore import build_vectorstore, load_knowledge_base
 from src.rag_chain import build_rag_chain, ask
 from src.confidence import score_retrieval_confidence, should_fallback, build_fallback_response
@@ -40,6 +41,10 @@ class SourceDocument(BaseModel):
     source: str
     page: int
     content: str
+    table_index: Optional[int] = None
+    row_start: Optional[int] = None
+    row_end: Optional[int] = None
+    citation: Optional[str] = None
 
 
 class AskResponse(BaseModel):
@@ -67,7 +72,11 @@ def _doc_to_source(doc) -> SourceDocument:
     return SourceDocument(
         source=os.path.basename(doc.metadata.get("source", "unknown")),
         page=doc.metadata.get("page", 0),
-        content=doc.page_content[:300]
+        content=doc.page_content[:300],
+        table_index=doc.metadata.get("table_index"),
+        row_start=doc.metadata.get("row_start"),
+        row_end=doc.metadata.get("row_end"),
+        citation=citation_label(doc.metadata),
     )
 
 

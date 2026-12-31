@@ -22,3 +22,7 @@ jobs:
         run: ruff check .
       - name: Test
         run: pytest
+      - name: Table QA eval smoke
+        run: |
+          python scripts/download_table_pdfs.py
+          python eval/table_qa_eval.py --limit 5

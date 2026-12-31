@@ -179,6 +179,46 @@ python eval/run_eval.py
 
 On the held-out split, threshold 0.13 refused 12/16 no-answer or out-of-scope questions and 0/22 answerable questions (balanced accuracy 0.875). Threshold 0.20 refused 14/16 and 4/22 (balanced accuracy 0.847). The default in `src/confidence.py` is now 0.13.
 
+
+### Tables: table-aware ingestion
+
+The default splitter cuts PDFs into 500-character chunks with 50 overlap, which can break a table row across two chunks. Setting `TABLE_AWARE=true` (or passing `table_aware=True`) switches ingestion to `src/table_ingest.py`. pdfplumber finds tables on each page. Text outside the tables still goes through the 500/50 splitter. Each table becomes its own chunk, one line per row with cells joined by ` | `, and a table caption just above it is kept with it. A table longer than 800 characters is split between rows, with the header row repeated on each part. Table chunks carry `source`, `page`, `table_index` (1-based, per page, top to bottom), `row_start` and `row_end`. Row numbers count non-empty rows from 1, including the header. The app and the API show table sources as, for example, `report.pdf, page 12, table 2, rows 4-7`. With the flag off, chunks are exactly the same as before.
+
+`eval/table_qa.json` has 28 questions, each answered by one table row. Each question is labeled with the source PDF, the physical PDF page, the table index on that page, and the row. The PDFs are three NIST Special Publications:
+
+| File | Publication | Status |
+|---|---|---|
+| `NIST.SP.800-61r2.pdf` | [SP 800-61 Rev. 2, Computer Security Incident Handling Guide](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf) | NIST publication, states it is not subject to copyright in the United States |
+| `NIST.SP.800-63b.pdf` | [SP 800-63B, Digital Identity Guidelines: Authentication and Lifecycle Management](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63b.pdf) | NIST publication, states it is not subject to copyright in the United States |
+| `nistspecialpublication800-88r1.pdf` | [SP 800-88 Rev. 1, Guidelines for Media Sanitization](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-88r1.pdf) | NIST publication, states it is not subject to copyright in the United States |
+
+The PDFs are not committed. `scripts/download_table_pdfs.py` downloads them into `eval/.cache/tables` and checks each file's sha256.
+
+`eval/table_qa_eval.py` chunks each PDF both ways and indexes each PDF on its own, like an uploaded PDF in the app. Retrieval is the app default: hybrid dense + BM25 with reciprocal rank fusion, reranker off. It runs on CPU and does not call Groq. A retrieved chunk counts as relevant only if it comes from the gold page and contains the full gold row, compared after lowercasing and dropping punctuation. Citation hit@1 checks the top chunk, and citation hit@5 checks the top 5, so it equals Recall@5 here. Gold row intact is the share of questions where some chunk from the gold page contains the full gold row, regardless of ranking.
+
+```bash
+python scripts/download_table_pdfs.py
+python eval/table_qa_eval.py
+```
+
+Run `table_qa_20261231_112312`:
+
+| Chunking | Recall@5 | MRR@10 | Citation hit@1 | Citation hit@5 | Gold row intact |
+|---|---|---|---|---|---|
+| Baseline (500/50 chars) | 0.536 | 0.445 | 0.357 | 0.536 | 0.714 |
+| Table-aware | 0.893 | 0.739 | 0.607 | 0.893 | 1.000 |
+
+Paired bootstrap, 95% CI on table-aware minus baseline, from [`eval/results/table_qa_20261231_112312.md`](eval/results/table_qa_20261231_112312.md):
+
+- Recall@5: +0.357 [+0.179, +0.536].
+- MRR@10: +0.294 [+0.109, +0.482].
+- Citation hit@1: +0.250 [+0.036, +0.464].
+- Citation hit@5: +0.357 [+0.179, +0.536].
+
+All four intervals exclude zero. With baseline chunking, 20 of the 28 gold rows fit whole inside some chunk on the gold page. With table-aware chunking, all 28 do. Recall@5 was higher with table-aware chunking on 10 questions and lower on none. MRR@10 was lower on 3 questions (q13, q20, q21), where the gold chunk stayed in the top 5 but moved down one or two places.
+
+The default is still the 500/50 splitter, and table-aware ingestion stays behind `TABLE_AWARE=true`. The set is small (28 questions from 3 documents on related security topics), and the 800-character limit for splitting long tables was picked by trying 1500, 1000, 800 and 600 on these same 28 questions, so the intervals are optimistic. Table-aware mode also reads pages with pdfplumber instead of pypdf, so text outside tables is chunked a bit differently too, and that has not been checked on the SciFact or TechQA sets.
+
 ## Limitations and next steps
 
 On SciFact, hybrid's gain over dense-only is on nDCG@10 (0.059, interval [+0.039, +0.082]) and MRR@10 (0.064, interval [+0.041, +0.089]). Recall@5 is +0.013, interval [-0.018, +0.044], which includes zero. On TechQA-RAG-Eval the same hybrid vs dense nDCG@10 interval includes zero, and BM25 MRR@10 is higher than hybrid.
