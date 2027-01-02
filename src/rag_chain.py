@@ -9,6 +9,7 @@ from langchain_core.retrievers import BaseRetriever
 from langchain_core.documents import Document
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from src.hybrid_retriever import hybrid_search, build_bm25_index
+from src.llm import backend_name, get_chat_model
 from src.reranker import rerank, reranker_enabled
 from dotenv import load_dotenv
 from typing import List
@@ -70,32 +71,58 @@ class HybridRetriever(BaseRetriever):
         return candidates[:5]
 
 
-def build_rag_chain(vectorstore, chunks):
+ANSWER_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", """You are a helpful assistant that answers questions strictly \
+based on the provided document context.
+
+Rules:
+- Only use information from the context below to answer
+- If the answer is not in the context, say "I could not find that information in the document"
+- Be concise and clear
+
+Context:
+{context}"""),
+    MessagesPlaceholder("chat_history"),
+    ("human", "{input}"),
+])
+
+
+def answer_from_context(llm, question, docs):
+    """Answer with the app's prompt over a fixed list of chunks."""
+    chain = create_stuff_documents_chain(llm, ANSWER_PROMPT)
+    return chain.invoke({"input": question, "context": docs, "chat_history": []})
+
+
+def build_rag_chain(vectorstore, chunks, llm=None, retriever=None):
     """
     Build a conversational RAG chain using hybrid retrieval.
 
     Args:
         vectorstore : Chroma vectorstore object from vectorstore.py
         chunks      : list of Document objects (needed for BM25 index)
+        llm         : optional chat model, defaults to the configured backend
+        retriever   : optional retriever, defaults to hybrid search
 
     Returns:
         a RunnableWithMessageHistory chain ready to answer questions
     """
 
-    llm = ChatGroq(
-        model=LLM_MODEL,
-        temperature=0,
-        api_key=os.getenv("GROQ_API_KEY")
-    )
+    if llm is None and backend_name() == "local":
+        llm = get_chat_model("local")
+    elif llm is None:
+        llm = ChatGroq(
+            model=LLM_MODEL,
+            temperature=0,
+            api_key=os.getenv("GROQ_API_KEY")
+        )
 
-    bm25_index = build_bm25_index(chunks)
-
-    retriever = HybridRetriever(
-        vectorstore=vectorstore,
-        bm25_index=bm25_index,
-        chunks=chunks,
-        top_n=20
-    )
+    if retriever is None:
+        retriever = HybridRetriever(
+            vectorstore=vectorstore,
+            bm25_index=build_bm25_index(chunks),
+            chunks=chunks,
+            top_n=20
+        )
 
     contextualize_prompt = ChatPromptTemplate.from_messages([
         ("system", "Given the chat history and the latest user question, "
@@ -109,22 +136,7 @@ def build_rag_chain(vectorstore, chunks):
         llm, retriever, contextualize_prompt
     )
 
-    answer_prompt = ChatPromptTemplate.from_messages([
-        ("system", """You are a helpful assistant that answers questions strictly \
-based on the provided document context.
-
-Rules:
-- Only use information from the context below to answer
-- If the answer is not in the context, say "I could not find that information in the document"
-- Be concise and clear
-
-Context:
-{context}"""),
-        MessagesPlaceholder("chat_history"),
-        ("human", "{input}"),
-    ])
-
-    question_answer_chain = create_stuff_documents_chain(llm, answer_prompt)
+    question_answer_chain = create_stuff_documents_chain(llm, ANSWER_PROMPT)
 
     rag_chain = create_retrieval_chain(history_aware_retriever, question_answer_chain)
 

@@ -1,0 +1,243 @@
+{
+  "meta": {
+    "started": "2027-01-02T02:50:33",
+    "command": "python eval/run_eval.py --backend local --dataset golden",
+    "dataset": "golden",
+    "backend": "local",
+    "model": "Qwen2.5-1.5B-Instruct (Q4_K_M)",
+    "max_tokens": 200,
+    "pacing": {
+      "rpm": null,
+      "tpm": null
+    },
+    "configs": [
+      "hybrid"
+    ],
+    "threshold": 0.13,
+    "seed": 7,
+    "total_items": 50,
+    "n_answerable": 43,
+    "n_unanswerable": 7,
+    "corpus": {
+      "corpus": "kb_hr_policy.pdf",
+      "docs": 1,
+      "chunks": 7,
+      "gold_unit": "handbook section"
+    },
+    "scorers": {
+      "correctness": "nli_recall_mix >= 0.225 (cross-encoder/nli-deberta-v3-small)",
+      "grounding": "minicheck_min >= 0.068 (lytang/MiniCheck-RoBERTa-Large)",
+      "citations": "best chunk per claim with support >= 0.50 (lytang/MiniCheck-RoBERTa-Large)"
+    },
+    "hardware": {
+      "cpu": "Intel(R) Xeon(R) Processor",
+      "logical_cpus": 4,
+      "platform": "Linux-6.12.120+-x86_64-with-glibc2.39"
+    },
+    "git_sha": "fe10c4104aa312312617334b58daa79c6d8f07d3",
+    "settings": {
+      "backend": "local",
+      "model": "Qwen2.5-1.5B-Instruct (Q4_K_M)",
+      "dataset": "golden",
+      "configs": [
+        "hybrid"
+      ],
+      "limit": null,
+      "threshold": 0.13,
+      "app_citations": 0,
+      "scorers": {
+        "source": "eval/results/scorer_validation_20270102_031624.json",
+        "correctness": {
+          "scorer": "nli_recall_mix",
+          "threshold": 0.2247,
+          "model": "cross-encoder/nli-deberta-v3-small"
+        },
+        "grounding": {
+          "scorer": "minicheck_min",
+          "threshold": 0.0677,
+          "model": "lytang/MiniCheck-RoBERTa-Large",
+          "claim_threshold": 0.5
+        }
+      }
+    },
+    "rescored": {
+      "command": "python eval/run_eval.py --rescore eval/results/e2e/local_qwen2.5-1.5b-instruct-q4-k-m/golden_20270102_025033",
+      "at": "2027-01-02T03:17:02",
+      "git_sha": "0b08845ce58b1624d25c7d4426095a695dc77d60"
+    }
+  },
+  "usage": {
+    "items": 50,
+    "complete": true,
+    "model_calls": 49,
+    "input_tokens": 25715,
+    "output_tokens": 922,
+    "retries": 0,
+    "waited_s": 0.0
+  },
+  "summary": {
+    "hybrid": {
+      "n": 50,
+      "correct": {
+        "value": 0.814,
+        "hits": 35,
+        "n": 43,
+        "ci95": [
+          0.6738,
+          0.9026
+        ]
+      },
+      "token_f1": {
+        "value": 0.5541,
+        "n": 43,
+        "ci95": [
+          0.4744,
+          0.634
+        ]
+      },
+      "token_recall": {
+        "value": 0.7523,
+        "n": 43,
+        "ci95": [
+          0.6621,
+          0.8349
+        ]
+      },
+      "grounded": {
+        "value": 0.8605,
+        "hits": 37,
+        "n": 43,
+        "ci95": [
+          0.7274,
+          0.9344
+        ]
+      },
+      "retrieved_gold": {
+        "value": 1.0,
+        "hits": 43,
+        "n": 43,
+        "ci95": [
+          0.918,
+          1.0
+        ]
+      },
+      "false_refusal": {
+        "value": 0.0233,
+        "hits": 1,
+        "n": 43,
+        "ci95": [
+          0.0041,
+          0.1206
+        ]
+      },
+      "truncated": {
+        "value": 0.0,
+        "hits": 0,
+        "n": 49,
+        "ci95": [
+          0.0,
+          0.0727
+        ]
+      },
+      "latency_ms": {
+        "n": 49,
+        "p50": 4669.9,
+        "p95": 6281.0,
+        "with_citations_n": 0,
+        "with_citations_p50": null,
+        "with_citations_p95": null
+      },
+      "refusal_recall": {
+        "value": 0.8571,
+        "hits": 6,
+        "n": 7,
+        "ci95": [
+          0.4869,
+          0.9743
+        ]
+      },
+      "refusal_precision": {
+        "value": 0.8571,
+        "hits": 6,
+        "n": 7,
+        "ci95": [
+          0.4869,
+          0.9743
+        ]
+      },
+      "gate_recall": {
+        "value": 0.1429,
+        "hits": 1,
+        "n": 7,
+        "ci95": [
+          0.0257,
+          0.5131
+        ]
+      },
+      "gate_false_refusal": {
+        "value": 0.0,
+        "hits": 0,
+        "n": 43,
+        "ci95": [
+          0.0,
+          0.082
+        ]
+      },
+      "citation_hit": {
+        "value": 0.8333,
+        "hits": 35,
+        "n": 42,
+        "ci95": [
+          0.694,
+          0.9168
+        ]
+      },
+      "citation_precision": {
+        "value": 0.9722,
+        "hits": 35,
+        "n": 36,
+        "ci95": [
+          0.9211,
+          1.0
+        ]
+      },
+      "citation_none": {
+        "value": 0.1667,
+        "hits": 7,
+        "n": 42,
+        "ci95": [
+          0.0832,
+          0.306
+        ]
+      }
+    }
+  },
+  "comparisons": {},
+  "by_category": {
+    "straightforward": {
+      "n": 25,
+      "correct": 23,
+      "refused": 0
+    },
+    "multi_hop": {
+      "n": 10,
+      "correct": 6,
+      "refused": 0
+    },
+    "no_answer": {
+      "n": 7,
+      "correct": null,
+      "refused": 6
+    },
+    "ambiguous": {
+      "n": 5,
+      "correct": 3,
+      "refused": 1
+    },
+    "misconception": {
+      "n": 3,
+      "correct": 3,
+      "refused": 0
+    }
+  }
+}

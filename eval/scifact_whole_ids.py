@@ -13,9 +13,7 @@ Writes eval/results/scifact_whole_ids_<timestamp>.json and .md
 
 import argparse
 import json
-import math
 import os
-import random
 import statistics
 import sys
 import time
@@ -28,6 +26,7 @@ from langchain_chroma import Chroma
 
 from src.hybrid_retriever import build_bm25_index, bm25_search, reciprocal_rank_fusion
 from src.vectorstore import get_embedder
+from eval.metrics import mrr_at, ndcg_at, paired_bootstrap, recall_at
 
 sys.path.append(os.path.join(ROOT, "eval"))
 from retrieval_benchmark import load_scifact
@@ -36,34 +35,6 @@ RESULTS_DIR = os.path.join(ROOT, "eval", "results")
 CANDIDATES = 20
 CONFIGS = ["hybrid", "hybrid_ids"]
 METRICS = ["recall@5", "mrr@10", "ndcg@10"]
-
-
-def recall_at(ranked, relevant, k):
-    return len(set(ranked[:k]) & relevant) / len(relevant)
-
-
-def mrr_at(ranked, relevant, k):
-    for i, doc_id in enumerate(ranked[:k]):
-        if doc_id in relevant:
-            return 1.0 / (i + 1)
-    return 0.0
-
-
-def ndcg_at(ranked, relevant, k):
-    dcg = sum(1.0 / math.log2(i + 2) for i, d in enumerate(ranked[:k]) if d in relevant)
-    ideal = sum(1.0 / math.log2(i + 2) for i in range(min(len(relevant), k)))
-    return dcg / ideal if ideal else 0.0
-
-
-def paired_bootstrap(a, b, iters=2000, seed=7):
-    rng = random.Random(seed)
-    n = len(a)
-    diffs = []
-    for _ in range(iters):
-        idx = [rng.randrange(n) for _ in range(n)]
-        diffs.append(sum(b[i] - a[i] for i in idx) / n)
-    diffs.sort()
-    return diffs[int(0.025 * iters)], diffs[int(0.975 * iters)]
 
 
 def ids(docs):
@@ -195,6 +166,10 @@ def main():
         "note": "hybrid vs hybrid with whole identifier tokens; earlier six-config SciFact files are unchanged",
         "summary": summary,
         "comparisons": comparisons,
+        "per_query": [
+            {"id": qid, **{c: {m: round(v[n], 4) for m, v in per_query[c].items()} for c in CONFIGS}}
+            for n, (qid, _) in enumerate(queries)
+        ],
     }
     json_path = os.path.join(RESULTS_DIR, f"scifact_whole_ids_{stamp}.json")
     with open(json_path, "w") as f:

@@ -8,6 +8,12 @@ Run from the project root:
     python eval/run_eval.py --threshold 0.25 # override the fallback threshold for a new run
     python eval/run_eval.py --report RUN_DIR # rebuild the report from a run's progress file
 
+Passing --backend or --dataset runs the newer eval in eval/e2e_eval.py:
+
+    python eval/run_eval.py --backend local --dataset golden
+    python eval/run_eval.py --backend groq --dataset techqa
+    LLM_BACKEND=local python eval/run_eval.py --dataset golden
+
 Requires a seeded knowledge base (python scripts/seed_knowledge_base.py) and GROQ_API_KEY in .env.
 Set JUDGE_MODEL in .env to judge with a different Groq model than the generator.
 
@@ -395,4 +401,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    flags = {a.split("=")[0] for a in sys.argv[1:]}
+    e2e_flags = {"--backend", "--dataset", "--model", "--configs", "--resume", "--rescore", "--dry-run"}
+    e2e_report = "--report" in flags and any(
+        os.path.exists(os.path.join(a.split("=")[-1], "items.jsonl")) for a in sys.argv[1:])
+    if flags & e2e_flags or e2e_report:
+        from eval.e2e_eval import main as e2e_main
+
+        sys.exit(e2e_main())
+    else:
+        main()

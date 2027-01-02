@@ -1,0 +1,324 @@
+{
+  "meta": {
+    "started": "2027-01-02T02:55:24",
+    "command": "python eval/run_eval.py --backend local --dataset techqa",
+    "dataset": "techqa",
+    "backend": "local",
+    "model": "Qwen2.5-1.5B-Instruct (Q4_K_M)",
+    "max_tokens": 200,
+    "pacing": {
+      "rpm": null,
+      "tpm": null
+    },
+    "configs": [
+      "hybrid",
+      "oracle"
+    ],
+    "threshold": 0.13,
+    "seed": 7,
+    "total_items": 80,
+    "n_answerable": 30,
+    "n_unanswerable": 20,
+    "corpus": {
+      "corpus": "TechQA-RAG-Eval subset",
+      "docs": 300,
+      "chunks": 3142,
+      "gold_unit": "source document"
+    },
+    "scorers": {
+      "correctness": "nli_recall_mix >= 0.225 (cross-encoder/nli-deberta-v3-small)",
+      "grounding": "minicheck_min >= 0.068 (lytang/MiniCheck-RoBERTa-Large)",
+      "citations": "best chunk per claim with support >= 0.50 (lytang/MiniCheck-RoBERTa-Large)"
+    },
+    "hardware": {
+      "cpu": "Intel(R) Xeon(R) Processor",
+      "logical_cpus": 4,
+      "platform": "Linux-6.12.120+-x86_64-with-glibc2.39"
+    },
+    "git_sha": "fe10c4104aa312312617334b58daa79c6d8f07d3",
+    "settings": {
+      "backend": "local",
+      "model": "Qwen2.5-1.5B-Instruct (Q4_K_M)",
+      "dataset": "techqa",
+      "configs": [
+        "hybrid",
+        "oracle"
+      ],
+      "limit": null,
+      "threshold": 0.13,
+      "app_citations": 0,
+      "scorers": {
+        "source": "eval/results/scorer_validation_20270102_031624.json",
+        "correctness": {
+          "scorer": "nli_recall_mix",
+          "threshold": 0.2247,
+          "model": "cross-encoder/nli-deberta-v3-small"
+        },
+        "grounding": {
+          "scorer": "minicheck_min",
+          "threshold": 0.0677,
+          "model": "lytang/MiniCheck-RoBERTa-Large",
+          "claim_threshold": 0.5
+        }
+      },
+      "answerable": 30,
+      "unanswerable": 20,
+      "distractors": 270
+    },
+    "rescored": {
+      "command": "python eval/run_eval.py --rescore eval/results/e2e/local_qwen2.5-1.5b-instruct-q4-k-m/techqa_20270102_025524",
+      "at": "2027-01-02T03:18:01",
+      "git_sha": "0b08845ce58b1624d25c7d4426095a695dc77d60"
+    }
+  },
+  "usage": {
+    "items": 80,
+    "complete": true,
+    "model_calls": 80,
+    "input_tokens": 52707,
+    "output_tokens": 3981,
+    "retries": 0,
+    "waited_s": 0.0
+  },
+  "summary": {
+    "hybrid": {
+      "n": 50,
+      "correct": {
+        "value": 0.2,
+        "hits": 6,
+        "n": 30,
+        "ci95": [
+          0.095,
+          0.3731
+        ]
+      },
+      "token_f1": {
+        "value": 0.1453,
+        "n": 30,
+        "ci95": [
+          0.0665,
+          0.2376
+        ]
+      },
+      "token_recall": {
+        "value": 0.1749,
+        "n": 30,
+        "ci95": [
+          0.0773,
+          0.2864
+        ]
+      },
+      "grounded": {
+        "value": 0.3462,
+        "hits": 9,
+        "n": 26,
+        "ci95": [
+          0.1941,
+          0.5378
+        ]
+      },
+      "retrieved_gold": {
+        "value": 0.9,
+        "hits": 27,
+        "n": 30,
+        "ci95": [
+          0.7438,
+          0.9654
+        ]
+      },
+      "false_refusal": {
+        "value": 0.4333,
+        "hits": 13,
+        "n": 30,
+        "ci95": [
+          0.2738,
+          0.608
+        ]
+      },
+      "truncated": {
+        "value": 0.06,
+        "hits": 3,
+        "n": 50,
+        "ci95": [
+          0.0206,
+          0.1622
+        ]
+      },
+      "latency_ms": {
+        "n": 50,
+        "p50": 6554.6,
+        "p95": 17055.9,
+        "with_citations_n": 0,
+        "with_citations_p50": null,
+        "with_citations_p95": null
+      },
+      "refusal_recall": {
+        "value": 0.55,
+        "hits": 11,
+        "n": 20,
+        "ci95": [
+          0.3421,
+          0.7418
+        ]
+      },
+      "refusal_precision": {
+        "value": 0.4583,
+        "hits": 11,
+        "n": 24,
+        "ci95": [
+          0.2789,
+          0.6493
+        ]
+      },
+      "gate_recall": {
+        "value": 0.0,
+        "hits": 0,
+        "n": 20,
+        "ci95": [
+          0.0,
+          0.1611
+        ]
+      },
+      "gate_false_refusal": {
+        "value": 0.0,
+        "hits": 0,
+        "n": 30,
+        "ci95": [
+          0.0,
+          0.1135
+        ]
+      },
+      "citation_hit": {
+        "value": 0.4118,
+        "hits": 7,
+        "n": 17,
+        "ci95": [
+          0.2161,
+          0.6399
+        ]
+      },
+      "citation_precision": {
+        "value": 0.6923,
+        "hits": 9,
+        "n": 13,
+        "ci95": [
+          0.3571,
+          1.0
+        ]
+      },
+      "citation_none": {
+        "value": 0.4706,
+        "hits": 8,
+        "n": 17,
+        "ci95": [
+          0.2616,
+          0.6904
+        ]
+      }
+    },
+    "oracle": {
+      "n": 30,
+      "correct": {
+        "value": 0.3333,
+        "hits": 10,
+        "n": 30,
+        "ci95": [
+          0.1923,
+          0.5122
+        ]
+      },
+      "token_f1": {
+        "value": 0.2522,
+        "n": 30,
+        "ci95": [
+          0.157,
+          0.3514
+        ]
+      },
+      "token_recall": {
+        "value": 0.2646,
+        "n": 30,
+        "ci95": [
+          0.1585,
+          0.3793
+        ]
+      },
+      "grounded": {
+        "value": 0.4286,
+        "hits": 9,
+        "n": 21,
+        "ci95": [
+          0.2447,
+          0.6345
+        ]
+      },
+      "retrieved_gold": {
+        "value": 1.0,
+        "hits": 30,
+        "n": 30,
+        "ci95": [
+          0.8865,
+          1.0
+        ]
+      },
+      "false_refusal": {
+        "value": 0.3,
+        "hits": 9,
+        "n": 30,
+        "ci95": [
+          0.1666,
+          0.4788
+        ]
+      },
+      "truncated": {
+        "value": 0.0,
+        "hits": 0,
+        "n": 30,
+        "ci95": [
+          0.0,
+          0.1135
+        ]
+      },
+      "latency_ms": {
+        "n": 30,
+        "p50": 5771.6,
+        "p95": 9500.8,
+        "with_citations_n": 0,
+        "with_citations_p50": null,
+        "with_citations_p95": null
+      }
+    }
+  },
+  "comparisons": {
+    "oracle_vs_hybrid": {
+      "correct": {
+        "delta": 0.1333,
+        "ci95": [
+          0.0333,
+          0.2667
+        ],
+        "n": 30
+      },
+      "token_f1": {
+        "delta": 0.1069,
+        "ci95": [
+          0.0536,
+          0.1822
+        ],
+        "n": 30
+      }
+    }
+  },
+  "by_category": {
+    "answerable": {
+      "n": 30,
+      "correct": 6,
+      "refused": 13
+    },
+    "unanswerable": {
+      "n": 20,
+      "correct": null,
+      "refused": 11
+    }
+  }
+}

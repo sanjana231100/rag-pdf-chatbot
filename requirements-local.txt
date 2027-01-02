@@ -1,0 +1,3 @@
+# Optional CPU backend for LLM_BACKEND=local.
+# Prebuilt wheels: pip install -r requirements-local.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+llama-cpp-python==0.3.38
