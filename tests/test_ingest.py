@@ -79,3 +79,11 @@ def test_file_like_source_is_read_in_memory(monkeypatch):
         on_disk = load_and_split_pdf(str(path), table_aware=table_aware)
         assert [c.page_content for c in chunks] == [c.page_content for c in on_disk]
         assert chunks[0].metadata["source"] == "mine.pdf" and chunks[0].metadata["page"] == 1
+
+
+@pytest.mark.parametrize("table_aware", [False, True])
+def test_corrupt_upload_is_a_value_error(table_aware):
+    import io
+
+    with pytest.raises(ValueError, match="Could not read"):
+        load_and_split_pdf(io.BytesIO(b"not a pdf"), table_aware=table_aware)

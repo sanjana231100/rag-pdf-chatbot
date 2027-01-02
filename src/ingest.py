@@ -31,9 +31,14 @@ def load_and_split_pdf(file_source, table_aware=None):
         # Uploads are parsed in memory.
         upload_name = getattr(file_source, "name", None) or "upload.pdf"
         data = file_source.read()
-        if table_aware:
-            return _load_table_aware(io.BytesIO(data), upload_name)
-        pages = PyPDFParser().parse(Blob.from_data(data, path=upload_name))
+        try:
+            if table_aware:
+                return _load_table_aware(io.BytesIO(data), upload_name)
+            pages = PyPDFParser().parse(Blob.from_data(data, path=upload_name))
+        except ValueError:
+            raise
+        except Exception as e:
+            raise ValueError("Could not read this file as a PDF.") from e
     else:
         if table_aware:
             return _load_table_aware(file_source, file_source)

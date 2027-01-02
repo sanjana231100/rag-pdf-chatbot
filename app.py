@@ -155,13 +155,13 @@ with st.sidebar:
                     st.session_state.get("processed_file") != os.path.basename(uploaded_file.name):
                 end_session()
 
-                with st.spinner("Reading the PDF and building the index..."):
-                    try:
+                try:
+                    with st.spinner("Reading the PDF and building the index..."):
                         uploaded_file.seek(0)
                         index = pipeline.index_upload(uploaded_file, uploaded_file.name)
-                    except ValueError as e:
-                        st.error(str(e))
-                        st.stop()
+                except ValueError as e:
+                    st.error(str(e))
+                    st.stop()
 
                 start_session(index, "personal")
                 st.session_state.file_digest = digest
