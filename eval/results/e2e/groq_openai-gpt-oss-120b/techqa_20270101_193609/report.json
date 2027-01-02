@@ -1,0 +1,278 @@
+{
+  "meta": {
+    "started": "2027-01-01T19:36:09",
+    "command": "python eval/run_eval.py --backend groq --dataset techqa",
+    "dataset": "techqa",
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "max_tokens": null,
+    "pacing": {
+      "rpm": 10,
+      "tpm": 8000
+    },
+    "configs": [
+      "hybrid",
+      "oracle"
+    ],
+    "threshold": 0.13,
+    "seed": 7,
+    "total_items": 80,
+    "n_answerable": 30,
+    "n_unanswerable": 20,
+    "corpus": {
+      "corpus": "TechQA-RAG-Eval subset",
+      "docs": 300,
+      "chunks": 3142,
+      "gold_unit": "source document"
+    },
+    "scorers": {
+      "correctness": "nli_recall_mix >= 0.225 (cross-encoder/nli-deberta-v3-small)",
+      "grounding": "minicheck_min >= 0.068 (lytang/MiniCheck-RoBERTa-Large)",
+      "citations": "best chunk per claim with support >= 0.50 (lytang/MiniCheck-RoBERTa-Large)"
+    },
+    "hardware": {
+      "cpu": "Intel(R) Xeon(R) Processor",
+      "logical_cpus": 8,
+      "platform": "Linux-6.12.115+-x86_64-with-glibc2.41"
+    },
+    "git_sha": "253d70f98ee0b8a94bc8567718c6950386d7d35a",
+    "settings": {
+      "backend": "groq",
+      "model": "openai/gpt-oss-120b",
+      "dataset": "techqa",
+      "configs": [
+        "hybrid",
+        "oracle"
+      ],
+      "limit": null,
+      "threshold": 0.13,
+      "app_citations": 0,
+      "scorers": {
+        "source": "eval/results/scorer_validation_20270102_031624.json",
+        "correctness": {
+          "scorer": "nli_recall_mix",
+          "threshold": 0.2247,
+          "model": "cross-encoder/nli-deberta-v3-small"
+        },
+        "grounding": {
+          "scorer": "minicheck_min",
+          "threshold": 0.0677,
+          "model": "lytang/MiniCheck-RoBERTa-Large",
+          "claim_threshold": 0.5
+        }
+      },
+      "answerable": 30,
+      "unanswerable": 20,
+      "distractors": 270
+    }
+  },
+  "usage": {
+    "items": 51,
+    "complete": false,
+    "model_calls": 51,
+    "input_tokens": 34452,
+    "output_tokens": 13969,
+    "retries": 2,
+    "waited_s": 245.7
+  },
+  "summary": {
+    "hybrid": {
+      "n": 26,
+      "correct": {
+        "value": 0.3077,
+        "hits": 8,
+        "n": 26,
+        "ci95": [
+          0.165,
+          0.4999
+        ]
+      },
+      "token_f1": {
+        "value": 0.1388,
+        "n": 26,
+        "ci95": [
+          0.0709,
+          0.2111
+        ]
+      },
+      "token_recall": {
+        "value": 0.2011,
+        "n": 26,
+        "ci95": [
+          0.1122,
+          0.2984
+        ]
+      },
+      "grounded": {
+        "value": 0.5714,
+        "hits": 8,
+        "n": 14,
+        "ci95": [
+          0.3259,
+          0.7862
+        ]
+      },
+      "retrieved_gold": {
+        "value": 0.8846,
+        "hits": 23,
+        "n": 26,
+        "ci95": [
+          0.7102,
+          0.96
+        ]
+      },
+      "false_refusal": {
+        "value": 0.4615,
+        "hits": 12,
+        "n": 26,
+        "ci95": [
+          0.2876,
+          0.6454
+        ]
+      },
+      "truncated": {
+        "value": 0.0,
+        "hits": 0,
+        "n": 26,
+        "ci95": [
+          0.0,
+          0.1287
+        ]
+      },
+      "latency_ms": {
+        "n": 26,
+        "p50": 656.4,
+        "p95": 945.7,
+        "with_citations_n": 0,
+        "with_citations_p50": null,
+        "with_citations_p95": null
+      },
+      "citation_hit": {
+        "value": 0.6429,
+        "hits": 9,
+        "n": 14,
+        "ci95": [
+          0.3876,
+          0.8366
+        ]
+      },
+      "citation_precision": {
+        "value": 0.6364,
+        "hits": 14,
+        "n": 22,
+        "ci95": [
+          0.3636,
+          0.8636
+        ]
+      },
+      "citation_none": {
+        "value": 0.1429,
+        "hits": 2,
+        "n": 14,
+        "ci95": [
+          0.0401,
+          0.3994
+        ]
+      }
+    },
+    "oracle": {
+      "n": 25,
+      "correct": {
+        "value": 0.36,
+        "hits": 9,
+        "n": 25,
+        "ci95": [
+          0.2025,
+          0.5548
+        ]
+      },
+      "token_f1": {
+        "value": 0.2051,
+        "n": 25,
+        "ci95": [
+          0.1196,
+          0.3024
+        ]
+      },
+      "token_recall": {
+        "value": 0.3168,
+        "n": 25,
+        "ci95": [
+          0.1954,
+          0.4436
+        ]
+      },
+      "grounded": {
+        "value": 0.25,
+        "hits": 4,
+        "n": 16,
+        "ci95": [
+          0.1018,
+          0.495
+        ]
+      },
+      "retrieved_gold": {
+        "value": 1.0,
+        "hits": 25,
+        "n": 25,
+        "ci95": [
+          0.8668,
+          1.0
+        ]
+      },
+      "false_refusal": {
+        "value": 0.36,
+        "hits": 9,
+        "n": 25,
+        "ci95": [
+          0.2025,
+          0.5548
+        ]
+      },
+      "truncated": {
+        "value": 0.0,
+        "hits": 0,
+        "n": 25,
+        "ci95": [
+          0.0,
+          0.1332
+        ]
+      },
+      "latency_ms": {
+        "n": 25,
+        "p50": 549.2,
+        "p95": 884.7,
+        "with_citations_n": 0,
+        "with_citations_p50": null,
+        "with_citations_p95": null
+      }
+    }
+  },
+  "comparisons": {
+    "oracle_vs_hybrid": {
+      "correct": {
+        "delta": 0.04,
+        "ci95": [
+          -0.2,
+          0.32
+        ],
+        "n": 25
+      },
+      "token_f1": {
+        "delta": 0.0608,
+        "ci95": [
+          -0.0234,
+          0.1666
+        ],
+        "n": 25
+      }
+    }
+  },
+  "by_category": {
+    "answerable": {
+      "n": 26,
+      "correct": 8,
+      "refused": 12
+    }
+  }
+}

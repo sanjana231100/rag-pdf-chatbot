@@ -1,0 +1,62 @@
+{
+  "started": "2027-01-01T19:28:56",
+  "command": "python eval/run_eval.py --backend groq --dataset golden",
+  "dataset": "golden",
+  "backend": "groq",
+  "model": "openai/gpt-oss-120b",
+  "max_tokens": null,
+  "pacing": {
+    "rpm": 10,
+    "tpm": 8000
+  },
+  "configs": [
+    "hybrid"
+  ],
+  "threshold": 0.13,
+  "seed": 7,
+  "total_items": 50,
+  "n_answerable": 43,
+  "n_unanswerable": 7,
+  "corpus": {
+    "corpus": "kb_hr_policy.pdf",
+    "docs": 1,
+    "chunks": 7,
+    "gold_unit": "handbook section"
+  },
+  "scorers": {
+    "correctness": "nli_recall_mix >= 0.225 (cross-encoder/nli-deberta-v3-small)",
+    "grounding": "minicheck_min >= 0.068 (lytang/MiniCheck-RoBERTa-Large)",
+    "citations": "best chunk per claim with support >= 0.50 (lytang/MiniCheck-RoBERTa-Large)"
+  },
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 8,
+    "platform": "Linux-6.12.115+-x86_64-with-glibc2.41"
+  },
+  "git_sha": "fcf050db16d1067416dadc417268dfc261f25d92",
+  "settings": {
+    "backend": "groq",
+    "model": "openai/gpt-oss-120b",
+    "dataset": "golden",
+    "configs": [
+      "hybrid"
+    ],
+    "limit": null,
+    "threshold": 0.13,
+    "app_citations": 0,
+    "scorers": {
+      "source": "eval/results/scorer_validation_20270102_031624.json",
+      "correctness": {
+        "scorer": "nli_recall_mix",
+        "threshold": 0.2247,
+        "model": "cross-encoder/nli-deberta-v3-small"
+      },
+      "grounding": {
+        "scorer": "minicheck_min",
+        "threshold": 0.0677,
+        "model": "lytang/MiniCheck-RoBERTa-Large",
+        "claim_threshold": 0.5
+      }
+    }
+  }
+}

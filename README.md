@@ -21,7 +21,7 @@ A second retrieval run on TechQA-RAG-Eval (610 answerable queries, 5,000-documen
 
 Each upload now gets its own in-memory index and a random session ID, citation checks fail closed, and fusion matches chunks by a stable ID. With that ID, table-aware MRR@10 on the table QA set went from 0.739 to 0.757 ([`table_qa_20270102_020533`](eval/results/table_qa_20270102_020533.md)). See [Sessions and correctness](#sessions-and-correctness).
 
-With a small local model, Qwen2.5-1.5B-Instruct (Q4_K_M), the pipeline answered 35/43 handbook questions correctly and 6/30 on a TechQA sample. See [End-to-end answers](#end-to-end-answers) for the commands and intervals.
+With a small local model, Qwen2.5-1.5B-Instruct (Q4_K_M), the pipeline answered 35/43 handbook questions correctly and 6/30 on a TechQA sample. With `openai/gpt-oss-120b` on Groq, it answered 40/43 handbook questions correctly. See [End-to-end answers](#end-to-end-answers) for the commands and intervals.
 
 ## Live demo
 
@@ -191,29 +191,31 @@ On the held-out split, threshold 0.13 refused 12/16 no-answer or out-of-scope qu
 
 ### End-to-end answers
 
-`eval/e2e_eval.py`, started through `eval/run_eval.py`, runs each question through the gate, hybrid retrieval and the app prompt. The results below use a small local model, **Qwen2.5-1.5B-Instruct (Q4_K_M)**, on 4 CPU cores. They do not describe the default `openai/gpt-oss-120b`.
+`eval/e2e_eval.py`, started through `eval/run_eval.py`, runs each question through the gate, hybrid retrieval and the app prompt. The local results use a small model, **Qwen2.5-1.5B-Instruct (Q4_K_M)**, on 4 CPU cores, with answers limited to 200 tokens. The Groq results use the default **`openai/gpt-oss-120b`** and were run on January 1, 2027 (Pacific Time). Both use the same local scorers.
 
 ```bash
 python eval/run_eval.py --backend local --dataset golden
 python eval/run_eval.py --backend local --dataset techqa
 ```
 
-The answers were generated before the refusal and correctness scorers were tightened, then rescored with `python eval/run_eval.py --rescore RUN_DIR`.
+The local answers were generated before the refusal and correctness scorers were tightened, then rescored with `python eval/run_eval.py --rescore RUN_DIR`.
 
-| Qwen2.5-1.5B-Instruct (Q4_K_M) | Golden, hybrid | TechQA, hybrid | TechQA, oracle context |
-|---|---|---|---|
-| Correct | 35/43 [0.67, 0.90] | 6/30 [0.10, 0.37] | 10/30 [0.19, 0.51] |
-| Grounded | 37/43 [0.73, 0.93] | 9/26 [0.19, 0.54] | 9/21 [0.24, 0.63] |
-| Citation hit | 35/42 [0.69, 0.92] | 7/17 [0.22, 0.64] | n/a |
-| Citation precision | 35/36 [0.92, 1.00] | 9/13 [0.36, 1.00] | n/a |
-| Gold source retrieved | 43/43 [0.92, 1.00] | 27/30 [0.74, 0.97] | 30/30 [0.89, 1.00] |
-| Refusal recall | 6/7 [0.49, 0.97] | 11/20 [0.34, 0.74] | n/a |
-| Refusal precision | 6/7 [0.49, 0.97] | 11/24 [0.28, 0.65] | n/a |
-| False refusals | 1/43 [0.00, 0.12] | 13/30 [0.27, 0.61] | 9/30 [0.17, 0.48] |
-| Refusals from the gate alone | 1/7 [0.03, 0.51] | 0/20 [0.00, 0.16] | n/a |
-| Latency p50 / p95 | 4.67 s / 6.28 s | 6.55 s / 17.06 s | 5.77 s / 9.50 s |
+| Metric | Golden, local Qwen | Golden, Groq gpt-oss-120b | TechQA hybrid, local Qwen | TechQA hybrid, Groq gpt-oss-120b (partial) | TechQA oracle, local Qwen | TechQA oracle, Groq gpt-oss-120b (partial) |
+|---|---|---|---|---|---|---|
+| Correct | 0.814 (35/43) [0.67, 0.90] | 0.930 (40/43) [0.81, 0.98] | 0.200 (6/30) [0.10, 0.37] | 0.308 (8/26) [0.17, 0.50] | 0.333 (10/30) [0.19, 0.51] | 0.360 (9/25) [0.20, 0.55] |
+| Grounded | 0.861 (37/43) [0.73, 0.93] | 0.833 (35/42) [0.69, 0.92] | 0.346 (9/26) [0.19, 0.54] | 0.571 (8/14) [0.33, 0.79] | 0.429 (9/21) [0.24, 0.63] | 0.250 (4/16) [0.10, 0.49] |
+| Citation hit | 0.833 (35/42) [0.69, 0.92] | 0.786 (33/42) [0.64, 0.88] | 0.412 (7/17) [0.22, 0.64] | 0.643 (9/14) [0.39, 0.84] | n/a | n/a |
+| Citation precision | 0.972 (35/36) [0.92, 1.00] | 0.973 (36/37) [0.92, 1.00] | 0.692 (9/13) [0.36, 1.00] | 0.636 (14/22) [0.36, 0.86] | n/a | n/a |
+| Gold source retrieved | 1.000 (43/43) [0.92, 1.00] | 1.000 (43/43) [0.92, 1.00] | 0.900 (27/30) [0.74, 0.97] | 0.885 (23/26) [0.71, 0.96] | 1.000 (30/30) [0.89, 1.00] | 1.000 (25/25) [0.87, 1.00] |
+| Refusal recall | 0.857 (6/7) [0.49, 0.97] | 1.000 (7/7) [0.65, 1.00] | 0.550 (11/20) [0.34, 0.74] | n/a | n/a | n/a |
+| Refusal precision | 0.857 (6/7) [0.49, 0.97] | 0.875 (7/8) [0.53, 0.98] | 0.458 (11/24) [0.28, 0.65] | n/a | n/a | n/a |
+| False refusals | 0.023 (1/43) [0.00, 0.12] | 0.023 (1/43) [0.00, 0.12] | 0.433 (13/30) [0.27, 0.61] | 0.462 (12/26) [0.29, 0.65] | 0.300 (9/30) [0.17, 0.48] | 0.360 (9/25) [0.20, 0.55] |
+| Refusals from the gate alone | 0.143 (1/7) [0.03, 0.51] | 0.143 (1/7) [0.03, 0.51] | 0.000 (0/20) [0.00, 0.16] | n/a | n/a | n/a |
+| Latency p50 / p95 | 4.67 s / 6.28 s | 0.41 s / 0.58 s | 6.55 s / 17.06 s | 0.66 s / 0.95 s | 5.77 s / 9.50 s | 0.55 s / 0.88 s |
 
-Brackets are 95% intervals. Per-question results and latencies are in the [golden run](eval/results/e2e/local_qwen2.5-1.5b-instruct-q4-k-m/golden_20270102_025033/report.md) and the [TechQA run](eval/results/e2e/local_qwen2.5-1.5b-instruct-q4-k-m/techqa_20270102_025524/report.md).
+The Groq TechQA run stopped at the daily request limit after 51 of 80 items: 26 hybrid and 25 oracle, all answerable questions. Its columns cover only those items, so they are not directly comparable with the full local TechQA run, and its refusal recall and precision are not available yet.
+
+Brackets are 95% intervals. Per-question results and latencies are in the [golden run](eval/results/e2e/local_qwen2.5-1.5b-instruct-q4-k-m/golden_20270102_025033/report.md) and the [TechQA run](eval/results/e2e/local_qwen2.5-1.5b-instruct-q4-k-m/techqa_20270102_025524/report.md). Groq results are in the [Groq golden run](eval/results/e2e/groq_openai-gpt-oss-120b/golden_20270101_192856/report.md) and the [Groq TechQA run](eval/results/e2e/groq_openai-gpt-oss-120b/techqa_20270101_193609/report.md).
 
 The handbook has only 7 chunks and 5 are retrieved, so its retrieval and citation numbers are easy. TechQA uses a seeded sample of 30 answerable and 20 unanswerable questions over 300 documents. The local model does poorly there. Giving it up to 5 chunks from the gold document (oracle) raised correctness by 0.133 [+0.033, +0.267], and most answers were still wrong or refused. The 0.13 gate, tuned on the handbook, stopped none of the 20 unanswerable TechQA questions.
 
@@ -286,4 +288,4 @@ The cross-encoder on top of hybrid changed SciFact nDCG@10 by +0.000 (interval [
 
 The held-out threshold split is small (38 questions). 0.13 reduced false refusals and balanced accuracy rose, while correct refusals fell from 14/16 to 12/16.
 
-The answer-quality results come from a 1.5B local model and small samples, and the automatic scorers make mistakes. Next, run the same eval on `openai/gpt-oss-120b`.
+The answer-quality results come from small samples, and the automatic scorers make mistakes. Next, resume the unfinished TechQA eval on `openai/gpt-oss-120b`.
