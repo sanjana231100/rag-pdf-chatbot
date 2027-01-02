@@ -5,12 +5,16 @@ from dotenv import load_dotenv
 import os
 import re
 
+from src.llm import backend_name, get_chat_model
+
 load_dotenv()
 
 LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 
 
 def get_llm():
+    if backend_name() == "local":
+        return get_chat_model("local", max_tokens=8)
     return ChatGroq(
         model=LLM_MODEL,
         temperature=0,
@@ -67,7 +71,8 @@ def extract_claims(answer: str) -> List[str]:
 def verify_sources(
     answer: str,
     source_documents: List[Document],
-    max_claims: int = 3
+    max_claims: int = 3,
+    llm=None
 ) -> Dict:
     """
     Verify which source documents actually support the answer.
@@ -108,7 +113,7 @@ def verify_sources(
     claims = extract_claims(answer)[:max_claims] or [answer.strip()]
 
     try:
-        llm = get_llm()
+        llm = llm or get_llm()
     except Exception:
         return none_verified()
 

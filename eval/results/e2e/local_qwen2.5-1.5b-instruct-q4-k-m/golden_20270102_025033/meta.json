@@ -1,0 +1,67 @@
+{
+  "started": "2027-01-02T02:50:33",
+  "command": "python eval/run_eval.py --backend local --dataset golden",
+  "dataset": "golden",
+  "backend": "local",
+  "model": "Qwen2.5-1.5B-Instruct (Q4_K_M)",
+  "max_tokens": 200,
+  "pacing": {
+    "rpm": null,
+    "tpm": null
+  },
+  "configs": [
+    "hybrid"
+  ],
+  "threshold": 0.13,
+  "seed": 7,
+  "total_items": 50,
+  "n_answerable": 43,
+  "n_unanswerable": 7,
+  "corpus": {
+    "corpus": "kb_hr_policy.pdf",
+    "docs": 1,
+    "chunks": 7,
+    "gold_unit": "handbook section"
+  },
+  "scorers": {
+    "correctness": "nli_recall_mix >= 0.225 (cross-encoder/nli-deberta-v3-small)",
+    "grounding": "minicheck_min >= 0.068 (lytang/MiniCheck-RoBERTa-Large)",
+    "citations": "best chunk per claim with support >= 0.50 (lytang/MiniCheck-RoBERTa-Large)"
+  },
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 4,
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39"
+  },
+  "git_sha": "fe10c4104aa312312617334b58daa79c6d8f07d3",
+  "settings": {
+    "backend": "local",
+    "model": "Qwen2.5-1.5B-Instruct (Q4_K_M)",
+    "dataset": "golden",
+    "configs": [
+      "hybrid"
+    ],
+    "limit": null,
+    "threshold": 0.13,
+    "app_citations": 0,
+    "scorers": {
+      "source": "eval/results/scorer_validation_20270102_031624.json",
+      "correctness": {
+        "scorer": "nli_recall_mix",
+        "threshold": 0.2247,
+        "model": "cross-encoder/nli-deberta-v3-small"
+      },
+      "grounding": {
+        "scorer": "minicheck_min",
+        "threshold": 0.0677,
+        "model": "lytang/MiniCheck-RoBERTa-Large",
+        "claim_threshold": 0.5
+      }
+    }
+  },
+  "rescored": {
+    "command": "python eval/run_eval.py --rescore eval/results/e2e/local_qwen2.5-1.5b-instruct-q4-k-m/golden_20270102_025033",
+    "at": "2027-01-02T03:17:02",
+    "git_sha": "0b08845ce58b1624d25c7d4426095a695dc77d60"
+  }
+}

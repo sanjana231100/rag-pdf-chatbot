@@ -32,7 +32,6 @@ Writes eval/results/table_qa_<timestamp>.json and .md
 import argparse
 import json
 import os
-import random
 import re
 import statistics
 import sys
@@ -49,6 +48,7 @@ from src.hybrid_retriever import build_bm25_index, hybrid_search
 from src.ingest import load_and_split_pdf
 from src.table_ingest import detect_tables, format_row
 from src.vectorstore import get_embedder
+from eval.metrics import mrr_at, paired_bootstrap
 from scripts.download_table_pdfs import CACHE_DIR, SOURCES, download
 
 import pdfplumber
@@ -64,24 +64,6 @@ def normalize(text):
     text = unicodedata.normalize("NFKC", text).lower()
     text = re.sub(r"[^a-z0-9]+", " ", text)
     return re.sub(r"\s+", " ", text).strip()
-
-
-def mrr_at(flags, k):
-    for i, hit in enumerate(flags[:k]):
-        if hit:
-            return 1.0 / (i + 1)
-    return 0.0
-
-
-def paired_bootstrap(a, b, iters=2000, seed=7):
-    rng = random.Random(seed)
-    n = len(a)
-    diffs = []
-    for _ in range(iters):
-        idx = [rng.randrange(n) for _ in range(n)]
-        diffs.append(sum(b[i] - a[i] for i in idx) / n)
-    diffs.sort()
-    return diffs[int(0.025 * iters)], diffs[int(0.975 * iters)]
 
 
 def load_questions(limit=None):
@@ -137,7 +119,7 @@ def score_question(q, gold_text, index):
     top = ranked[0] if ranked else None
     return {
         "recall@5": 1.0 if any(flags[:5]) else 0.0,
-        "mrr@10": mrr_at(flags, 10),
+        "mrr@10": mrr_at(flags, {True}, 10),
         "citation_hit@1": 1.0 if flags[:1] and flags[0] else 0.0,
         "citation_hit@5": 1.0 if any(flags[:5]) else 0.0,
         "gold_row_intact": 1.0 if intact else 0.0,
