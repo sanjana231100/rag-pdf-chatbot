@@ -13,12 +13,22 @@ from src.reranker import rerank, reranker_enabled
 from dotenv import load_dotenv
 from typing import List
 import os
+import secrets
 
 load_dotenv()
 
 LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 
 store = {}
+
+
+def new_session_id() -> str:
+    """Random, unguessable id for one conversation."""
+    return secrets.token_urlsafe(32)
+
+
+def drop_session(session_id: str):
+    store.pop(session_id, None)
 
 
 def get_session_history(session_id: str) -> BaseChatMessageHistory:
@@ -129,7 +139,7 @@ Context:
     return conversational_chain
 
 
-def ask(chain, question, session_id="default"):
+def ask(chain, question, session_id):
     """
     Ask a question and get back the answer + source documents.
 

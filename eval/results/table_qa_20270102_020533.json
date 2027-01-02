@@ -1,0 +1,1182 @@
+{
+  "timestamp": "2027-01-02T02:05:33.334395",
+  "dataset": "table QA set over three NIST PDFs",
+  "num_questions": 28,
+  "retrieval": "hybrid (dense + BM25, RRF), reranker off, each PDF indexed separately",
+  "candidates": 20,
+  "sources": {
+    "NIST.SP.800-61r2.pdf": {
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+      "sha256": "b1c5ead0632dcfb979c59d8c462b094ad2465ddaf62d5c246289d6d9b4419df1",
+      "title": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide"
+    },
+    "NIST.SP.800-63b.pdf": {
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63b.pdf",
+      "sha256": "ccfce7510a1267933f912d023306c6e7d485f21be63d271108b61aad6139127e",
+      "title": "NIST SP 800-63B, Digital Identity Guidelines: Authentication and Lifecycle Management"
+    },
+    "nistspecialpublication800-88r1.pdf": {
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-88r1.pdf",
+      "sha256": "81958a2724f76ba3f602531d8a04f268e042ccfdf306e946f793e1cd7addfc4a",
+      "title": "NIST SP 800-88 Rev. 1, Guidelines for Media Sanitization"
+    }
+  },
+  "chunk_counts": {
+    "baseline": {
+      "NIST.SP.800-61r2.pdf": 546,
+      "NIST.SP.800-63b.pdf": 476,
+      "nistspecialpublication800-88r1.pdf": 384,
+      "table_chunks": 0
+    },
+    "table_aware": {
+      "NIST.SP.800-61r2.pdf": 528,
+      "NIST.SP.800-63b.pdf": 486,
+      "nistspecialpublication800-88r1.pdf": 365,
+      "table_chunks": 117
+    }
+  },
+  "summary": {
+    "baseline": {
+      "recall@5": 0.5357,
+      "mrr@10": 0.4454,
+      "citation_hit@1": 0.3571,
+      "citation_hit@5": 0.5357,
+      "gold_row_intact": 0.7143
+    },
+    "table_aware": {
+      "recall@5": 0.8929,
+      "mrr@10": 0.7569,
+      "citation_hit@1": 0.6429,
+      "citation_hit@5": 0.8929,
+      "gold_row_intact": 1.0
+    }
+  },
+  "comparisons_table_aware_vs_baseline": {
+    "recall@5": {
+      "delta": 0.3572,
+      "ci95": [
+        0.1786,
+        0.5357
+      ],
+      "significant": true
+    },
+    "mrr@10": {
+      "delta": 0.3115,
+      "ci95": [
+        0.131,
+        0.506
+      ],
+      "significant": true
+    },
+    "citation_hit@1": {
+      "delta": 0.2858,
+      "ci95": [
+        0.0714,
+        0.5
+      ],
+      "significant": true
+    },
+    "citation_hit@5": {
+      "delta": 0.3572,
+      "ci95": [
+        0.1786,
+        0.5357
+      ],
+      "significant": true
+    }
+  },
+  "per_question": [
+    {
+      "id": "q01",
+      "question": "What details do IDPS products record about the suspicious events they detect?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 37,
+      "gold_table": 1,
+      "gold_row": 3,
+      "gold_row_text": "IDPSs | IDPS products identify suspicious events and record pertinent data regarding them, including the date and time the attack was detected, the type of attack, the source and destination IP addresses, and the username (if applicable and known). Most IDPS products use attack signatures to identify malicious activity; the signatures must be kept up to date so that the newest attacks can be detected. IDPS software often produces false positives—alerts that indicate malicious activity is occurring, when in fact there has been none. Analysts should manually validate IDPS alerts either by closely reviewing the recorded supporting data or by getting related data from other sources.31",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 0.0,
+        "first_relevant_rank": null,
+        "top_chunk": {
+          "page": 37,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "computer security software alerts, logs, publicly available information, and people. Table 3-2 lists \ncommon sources of precursors and indicators for each categ"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 37,
+          "table_index": 1,
+          "row_start": 1,
+          "row_end": 3,
+          "preview": "Table 3-1. Common Sources of Precursors and Indicators\nSource | Description\nAlerts\nIDPSs | IDPS products identify suspicious events and record pertinent data re"
+        }
+      }
+    },
+    {
+      "id": "q02",
+      "question": "How does file integrity checking software detect changes made to important files?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 37,
+      "gold_table": 1,
+      "gold_row": 6,
+      "gold_row_text": "File integrity checking software | File integrity checking software can detect changes made to important files during incidents. It uses a hashing algorithm to obtain a cryptographic checksum for each designated file. If the file is altered and the checksum is recalculated, an extremely high probability exists that the new checksum will not match the old checksum. By regularly recalculating checksums and comparing them with previous values, changes to files can be detected.",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 0.0,
+        "first_relevant_rank": null,
+        "top_chunk": {
+          "page": 39,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "changes to it can be more easily identified. Examples of profiling are running file integrity checking \nsoftware on hosts to derive checksums for critical files"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 37,
+          "table_index": 1,
+          "row_start": 6,
+          "row_end": 7,
+          "preview": "Table 3-1. Common Sources of Precursors and Indicators\nSource | Description\nFile integrity checking software | File integrity checking software can detect chang"
+        }
+      }
+    },
+    {
+      "id": "q03",
+      "question": "Why are logs from firewalls and routers not typically a primary source of precursors or indicators?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 37,
+      "gold_table": 1,
+      "gold_row": 10,
+      "gold_row_text": "Network device logs | Logs from network devices such as firewalls and routers are not typically a primary source of precursors or indicators. Although these devices are usually configured to log blocked connection attempts, they provide little information about the nature of the activity. Still, they can be valuable in identifying network trends and in correlating events detected by other devices.",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 0.0,
+        "first_relevant_rank": null,
+        "top_chunk": {
+          "page": 37,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "analysis by correlating event information. Depending on the event information, an alert can be \ngenerated to indicate an incident. Section 3.2.4 discusses the v"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 37,
+          "table_index": 1,
+          "row_start": 10,
+          "row_end": 10,
+          "preview": "Table 3-1. Common Sources of Precursors and Indicators\nSource | Description\nNetwork device logs | Logs from network devices such as firewalls and routers are no"
+        }
+      }
+    },
+    {
+      "id": "q04",
+      "question": "Which standards for network flow data formats are listed, such as NetFlow?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 38,
+      "gold_table": 1,
+      "gold_row": 2,
+      "gold_row_text": "Network flows | A network flow is a particular communication session occurring between hosts. Routers and other networking devices can provide network flow information, which can be used to find anomalous network activity caused by malware, data exfiltration, and other malicious acts. There are many standards for flow data formats, including NetFlow, sFlow, and IPFIX.",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 38,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "COMPUTER SECURITY INCIDENT HANDLING GUIDE \n28 \nSource Description \nNetwork flows A network flow is a particular communication session occurring between hosts. R"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 38,
+          "table_index": 1,
+          "row_start": 1,
+          "row_end": 3,
+          "preview": "Source | Description\nNetwork flows | A network flow is a particular communication session occurring between hosts. Routers and other networking devices can prov"
+        }
+      }
+    },
+    {
+      "id": "q05",
+      "question": "What should be done with reports of incidents that originate from people in other organizations?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 38,
+      "gold_table": 1,
+      "gold_row": 7,
+      "gold_row_text": "People from other organizations | Reports of incidents that originate externally should be taken seriously. For example, the organization might be contacted by a party claiming a system at the organization is attacking its systems. External users may also report other indicators, such as a defaced web page or an unavailable service. Other incident response teams also may report incidents. It is important to have mechanisms in place for external parties to report indicators and for trained staff to monitor those mechanisms carefully; this may be as simple as setting up a phone number and email address, configured to forward messages to the help desk.",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 0.0,
+        "first_relevant_rank": null,
+        "top_chunk": {
+          "page": 38,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "considerably during incident analysis, particularly when conflicting data is discovered. \nPeople from \nother \norganizations \nReports of incidents that originate"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 38,
+          "table_index": 1,
+          "row_start": 6,
+          "row_end": 7,
+          "preview": "Source | Description\nPeople from within the organization | Users, system administrators, network administrators, security staff, and others from within the orga"
+        }
+      }
+    },
+    {
+      "id": "q06",
+      "question": "What is the functional impact category when the organization has lost the ability to provide a critical service to a subset of system users?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 43,
+      "gold_table": 1,
+      "gold_row": 4,
+      "gold_row_text": "Medium | Organization has lost the ability to provide a critical service to a subset of system users",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 43,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "COMPUTER SECURITY INCIDENT HANDLING GUIDE \n33 \nTable 3-2. Functional Impact Categories \nCategory Definition \nNone No effect to the organization’s ability to pro"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 43,
+          "table_index": 1,
+          "row_start": 1,
+          "row_end": 5,
+          "preview": "Table 3-2. Functional Impact Categories\nCategory | Definition\nNone | No effect to the organization’s ability to provide all services to all users\nLow | Minimal "
+        }
+      }
+    },
+    {
+      "id": "q07",
+      "question": "Which information impact category applies when sensitive personally identifiable information of taxpayers or employees was accessed or exfiltrated?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 43,
+      "gold_table": 2,
+      "gold_row": 3,
+      "gold_row_text": "Privacy Breach | Sensitive personally identifiable information (PII) of taxpayers, employees, beneficiaries, etc. was accessed or exfiltrated",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 0.5,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 2,
+        "top_chunk": {
+          "page": 43,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "Table 3-3 provides examples of possible information impact categories that describe the extent of \ninformation compromise that occurred during the incident. In "
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 43,
+          "table_index": 2,
+          "row_start": 1,
+          "row_end": 5,
+          "preview": "Table 3-3. Information Impact Categories\nCategory | Definition\nNone | No information was exfiltrated, changed, deleted, or otherwise compromised\nPrivacy Breach "
+        }
+      }
+    },
+    {
+      "id": "q08",
+      "question": "What does the Extended recoverability effort category mean?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 43,
+      "gold_table": 3,
+      "gold_row": 4,
+      "gold_row_text": "Extended | Time to recovery is unpredictable; additional resources and outside help are needed",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 43,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "required to recover from the incident. \nTable 3-4. Recoverability Effort Categories \nCategory Definition \nRegular Time to recovery is predictable with existing "
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 43,
+          "table_index": 3,
+          "row_start": 1,
+          "row_end": 5,
+          "preview": "Table 3-4. Recoverability Effort Categories\nCategory | Definition\nRegular | Time to recovery is predictable with existing resources\nSupplemented | Time to recov"
+        }
+      }
+    },
+    {
+      "id": "q09",
+      "question": "According to the incident handling checklist, what should the handler begin doing as soon as they believe an incident has occurred?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 52,
+      "gold_table": 1,
+      "gold_row": 7,
+      "gold_row_text": "1.4 | As soon as the handler believes an incident has occurred, begin documenting the investigation and gathering evidence",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 52,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "1.4  As soon as the handler believes an incident has occurred, begin documenting \n the investigation and gathering evidence \n2. Prioritize handling the incident"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 52,
+          "table_index": 1,
+          "row_start": 1,
+          "row_end": 14,
+          "preview": "Table 3-5. Incident Handling Checklist\nAction | Completed\nDetection and Analysis\n1. | Determine whether an incident has occurred\n1.1 | Analyze the precursors an"
+        }
+      }
+    },
+    {
+      "id": "q10",
+      "question": "Is the lessons learned meeting mandatory for major incidents?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 52,
+      "gold_table": 1,
+      "gold_row": 23,
+      "gold_row_text": "9. | Hold a lessons learned meeting (mandatory for major incidents, optional otherwise)",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.1111111111111111,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 9,
+        "top_chunk": {
+          "page": 49,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "agreement and action items and to communicate them to parties who could not attend the meeting. \nLessons learned meetings provide other benefits. Reports from t"
+        }
+      },
+      "table_aware": {
+        "recall@5": 0.0,
+        "mrr@10": 0.1111111111111111,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 9,
+        "top_chunk": {
+          "page": 13,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "availability of the organization’s information), and the recoverability from the incident (e.g., the time and\ntypes of resources that must be spent on recoverin"
+        }
+      }
+    },
+    {
+      "id": "q11",
+      "question": "What kind of information is most frequently shared in team-to-team coordination relationships?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 57,
+      "gold_table": 1,
+      "gold_row": 2,
+      "gold_row_text": "Team-to- team | Team-to-team relationships exist whenever technical incident responders in different organizations collaborate with their peers during any phase of the incident handling life cycle. The organizations participating in this type of relationship are usually peers without any authority over each other and choose to share information, pool resources, and reuse knowledge to solve problems common to both teams. | The information most frequently shared in team-to- team relationships is tactical and technical (e.g., technical indicators of compromise, suggested remediation actions) but may also include other types of information (plans, procedures, lessons learned) if conducted as part of the Preparation phase.",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 0.0,
+        "first_relevant_rank": null,
+        "top_chunk": {
+          "page": 57,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "any authority over each other and choose to \nshare information, pool resources, and reuse \nknowledge to solve problems common to both \nteams. \nThe information m"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 57,
+          "table_index": 1,
+          "row_start": 1,
+          "row_end": 2,
+          "preview": "Table 4-1. Coordination Relationships\nCategory | Definition | Information Shared\nTeam-to- team | Team-to-team relationships exist whenever technical incident re"
+        }
+      }
+    },
+    {
+      "id": "q12",
+      "question": "What is the URL for the Forum of Incident Response and Security Teams (FIRST)?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 73,
+      "gold_table": 1,
+      "gold_row": 6,
+      "gold_row_text": "Forum of Incident Response and Security Teams (FIRST) | http://www.first.org/",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 0.25,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 4,
+        "top_chunk": {
+          "page": 22,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": " Other Incident Response Teams. An organization may experience an incident that is similar to ones \nhandled by other teams; proactively sharing information can"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 0.25,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 4,
+        "top_chunk": {
+          "page": 22,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": " Other Incident Response Teams. An organization may experience an incident that is similar to ones\nhandled by other teams; proactively sharing information can "
+        }
+      }
+    },
+    {
+      "id": "q13",
+      "question": "Which NIST publication is the guide to integrating forensic techniques into incident response?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 73,
+      "gold_table": 2,
+      "gold_row": 5,
+      "gold_row_text": "NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response | http://csrc.nist.gov/publications/PubsSPs.html#800-86",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 0.5,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 2,
+        "top_chunk": {
+          "page": 46,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "should take to preserve evidence. See NIST SP 800-86, Guide to Integrating Forensic Techniques into \nIncident Response, for additional information on preserving"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 0.3333333333333333,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 3,
+        "top_chunk": {
+          "page": 46,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "incident handlers, system administrators, and others have inadvertently altered the state of the machine\nduring the investigation. Users and system administrato"
+        }
+      }
+    },
+    {
+      "id": "q14",
+      "question": "What does the abbreviation CAPEC stand for?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 74,
+      "gold_table": 1,
+      "gold_row": 4,
+      "gold_row_text": "CAPEC | Common Attack Pattern Enumeration and Classification | http://capec.mitre.org/",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 74,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "COMPUTER SECURITY INCIDENT HANDLING GUIDE \n64 \nData Exchange Specifications Applicable to Incident Handling \nTitle Description Additional Information \nAI Asset "
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 74,
+          "table_index": 1,
+          "row_start": 1,
+          "row_end": 11,
+          "preview": "Title | Description | Additional Information\nAI | Asset Identification | http://csrc.nist.gov/publications/ PubsNISTIRs.html#NIST- IR-7693\nARF | Asset Results F"
+        }
+      }
+    },
+    {
+      "id": "q15",
+      "question": "Which RFC describes the Incident Object Description Exchange Format (IODEF)?",
+      "source": "NIST.SP.800-61r2.pdf",
+      "gold_page": 74,
+      "gold_table": 1,
+      "gold_row": 16,
+      "gold_row_text": "RFC 5070 | Incident Object Description Exchange Format (IODEF) | http://www.ietf.org/rfc/rfc5070.txt",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 0.5,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 2,
+        "top_chunk": {
+          "page": 41,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "Incident Object Description and Exchange Format Requirements (http://www.ietf.org/rfc/rfc3067.txt). The document \nprovides recommendations for what information "
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 0.5,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 2,
+        "top_chunk": {
+          "page": 41,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "Incident Object Description and Exchange Format Requirements (http://www.ietf.org/rfc/rfc3067.txt). The document\nprovides recommendations for what information s"
+        }
+      }
+    },
+    {
+      "id": "q16",
+      "question": "Is the Session Management section of SP 800-63B normative or informative?",
+      "source": "NIST.SP.800-63b.pdf",
+      "gold_page": 14,
+      "gold_table": 1,
+      "gold_row": 8,
+      "gold_row_text": "7. Session Management | Normative",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 14,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "required. \nThe following table states which sections of the document are normative and which are \ninformative: \nTable 2-1 Normative and Informative Sections of "
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 14,
+          "table_index": 1,
+          "row_start": 1,
+          "row_end": 13,
+          "preview": "Table 2-1 Normative and Informative Sections of SP 800-63B\nSection Name | Normative/Informative\n1. Purpose | Informative\n2. Introduction | Informative\n3. Defini"
+        }
+      }
+    },
+    {
+      "id": "q17",
+      "question": "What are the reauthentication requirements for AAL1, AAL2, and AAL3?",
+      "source": "NIST.SP.800-63b.pdf",
+      "gold_page": 22,
+      "gold_table": 1,
+      "gold_row": 4,
+      "gold_row_text": "Reauthentication | 30 days | 12 hours or 30 minutes inactivity; MAY use one authentication factor | 12 hours or 15 minutes inactivity; SHALL use both authentication factors",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": null,
+        "top_chunk": {
+          "page": 19,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "locked or if the unlock process met the requirements for the relevant authenticator type. \nWhen a biometric factor is used in authentication at AAL2, the perfor"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 22,
+          "table_index": 1,
+          "row_start": 3,
+          "row_end": 4,
+          "preview": "Table 4-1 AAL Summary of Requirements\nRequirement | AAL1 | AAL2 | AAL3\nFIPS 140 Verification | Level 1 (Government agency verifiers) | Level 1 (Government agenc"
+        }
+      }
+    },
+    {
+      "id": "q18",
+      "question": "At which authenticator assurance levels is replay resistance required?",
+      "source": "NIST.SP.800-63b.pdf",
+      "gold_page": 23,
+      "gold_table": 1,
+      "gold_row": 6,
+      "gold_row_text": "Replay Resistance | Not required | Not required | Required",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 17,
+        "top_chunk": {
+          "page": 41,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "exhaustive search. \n5.2.8 Replay Resistance \nAn authentication process resists replay attacks if it is impractical to achieve a successful \nauthentication by re"
+        }
+      },
+      "table_aware": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 17,
+        "top_chunk": {
+          "page": 41,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "authentication by recording and replaying a previous authentication message. Replay resistance\nis in addition to the replay-resistant nature of authenticated pr"
+        }
+      }
+    },
+    {
+      "id": "q19",
+      "question": "Which SP 800-53 security control baseline applies at AAL3?",
+      "source": "NIST.SP.800-63b.pdf",
+      "gold_page": 23,
+      "gold_table": 1,
+      "gold_row": 2,
+      "gold_row_text": "Security Controls | SP 800-53 Low Baseline (or equivalent) | SP 800-53 Moderate Baseline (or equivalent) | SP 800-53 High Baseline (or equivalent)",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 23,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "NIST SP 800-63B  DIGITAL IDENTITY GUIDELINES: \n  AUTHENTICATION & LIFECYCLE MANAGEMENT \n12 \nThis publication is available free of charge from: https://doi.org/1"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 23,
+          "table_index": 1,
+          "row_start": 1,
+          "row_end": 9,
+          "preview": "Requirement | AAL1 | AAL2 | AAL3\nSecurity Controls | SP 800-53 Low Baseline (or equivalent) | SP 800-53 Moderate Baseline (or equivalent) | SP 800-53 High Basel"
+        }
+      }
+    },
+    {
+      "id": "q20",
+      "question": "What must be presented to reauthenticate at AAL2?",
+      "source": "NIST.SP.800-63b.pdf",
+      "gold_page": 50,
+      "gold_table": 1,
+      "gold_row": 3,
+      "gold_row_text": "2 | Presentation of a memorized secret or biometric",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 50,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "Table 7-1 - AAL Reauthentication Requirements \nAAL Requirement \n1 Presentation of any one factor \n2 Presentation of a memorized secret or biometric \n3 Presentat"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 0.3333333333333333,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 3,
+        "top_chunk": {
+          "page": 19,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "When a biometric factor is used in authentication at AAL2, the performance requirements stated\nin Section 5.2.3 SHALL be met, and the verifier SHOULD make a det"
+        }
+      }
+    },
+    {
+      "id": "q21",
+      "question": "What is an example of the authenticator threat where a physical authenticator is stolen by an attacker?",
+      "source": "NIST.SP.800-63b.pdf",
+      "gold_page": 52,
+      "gold_table": 1,
+      "gold_row": 5,
+      "gold_row_text": "Theft | A physical authenticator is stolen by an Attacker. | A hardware cryptographic device is stolen.",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 52,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "AAL of an authentication \nassertion \nTheft A physical authenticator is stolen by an Attacker. A hardware cryptographic device is stolen."
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 0.5,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 2,
+        "top_chunk": {
+          "page": 55,
+          "table_index": 1,
+          "row_start": 1,
+          "row_end": 5,
+          "preview": "Authenticator | Description | Example\nThreat/Attack\nSocial Engineering | The attacker establishes a level of trust with a subscriber in order to convince the su"
+        }
+      }
+    },
+    {
+      "id": "q22",
+      "question": "How can eavesdropping on an authenticator be mitigated with respect to key loggers on the endpoint?",
+      "source": "NIST.SP.800-63b.pdf",
+      "gold_page": 56,
+      "gold_table": 2,
+      "gold_row": 6,
+      "gold_row_text": "Eavesdropping | Ensure the security of the endpoint, especially with respect to freedom from malware such as key loggers, prior to use. | 4.2.2",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 0.0,
+        "first_relevant_rank": null,
+        "top_chunk": {
+          "page": 56,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "authenticator keys from the \nendpoint. \nUnauthorized \nBinding \nAn attacker is able to cause an \nauthenticator under their \ncontrol to be bound to a \nsubscriber’"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 0.5,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 2,
+        "top_chunk": {
+          "page": 56,
+          "table_index": 1,
+          "row_start": 1,
+          "row_end": 5,
+          "preview": "Authenticator | Description | Example\nThreat/Attack\nvia SMS and the attacker uses the secret to authenticate.\nMalicious code on the endpoint compromises a multi"
+        }
+      }
+    },
+    {
+      "id": "q23",
+      "question": "How should memorized secrets be stored to mitigate offline cracking?",
+      "source": "NIST.SP.800-63b.pdf",
+      "gold_page": 57,
+      "gold_table": 1,
+      "gold_row": 7,
+      "gold_row_text": "Store memorized secrets in a salted, hashed form, including a keyed hash. | 5.1.1.2, 5.2.7",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.1111111111111111,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 9,
+        "top_chunk": {
+          "page": 64,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "including passphrases. \nIntermittent Events \nUsability considerations for intermittent events include: \n• When users create and change memorized secrets: \no Cle"
+        }
+      },
+      "table_aware": {
+        "recall@5": 0.0,
+        "mrr@10": 0.16666666666666666,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 6,
+        "top_chunk": {
+          "page": 64,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "o\nincluding passphrases.\nIntermittent Events\nUsability considerations for intermittent events include:\n• When users create and change memorized secrets:\nClearly"
+        }
+      }
+    },
+    {
+      "id": "q24",
+      "question": "What mitigation is listed for phishing or pharming attacks on authenticators?",
+      "source": "NIST.SP.800-63b.pdf",
+      "gold_page": 57,
+      "gold_table": 1,
+      "gold_row": 9,
+      "gold_row_text": "Phishing or Pharming | Use authenticators that provide verifier impersonation resistance. | 5.2.5",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 57,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "maintain constant power consumption and timing \nregardless of secret values. \n4.3.2 \nPhishing or \nPharming \nUse authenticators that provide verifier \nimpersonat"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 57,
+          "table_index": 1,
+          "row_start": 9,
+          "row_end": 15,
+          "preview": "Authenticator | Threat Mitigation | Normative Reference(s)\nPhishing or Pharming | Use authenticators that provide verifier impersonation resistance. | 5.2.5\nSoc"
+        }
+      }
+    },
+    {
+      "id": "q25",
+      "question": "What particle size should cross cut shredders produce when destroying paper?",
+      "source": "nistspecialpublication800-88r1.pdf",
+      "gold_page": 35,
+      "gold_table": 1,
+      "gold_row": 5,
+      "gold_row_text": "Destroy: | Destroy paper using cross cut shredders which produce particles that are 1 mm x 5 mm (0.04 in. x 0.2 in.) in size (or smaller), or pulverize/disintegrate paper materials using disintegrator devices equipped with a 3/32 in. (2.4 mm) security screen. Destroy microforms (microfilm, microfiche, or other reduced image photo negatives) by burning.",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 0.0,
+        "first_relevant_rank": null,
+        "top_chunk": {
+          "page": 33,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "• Shred. Paper shredders can be used to Destroy flexible media such as diskettes \nonce the media are physically removed from their outer containers. The shred s"
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 35,
+          "table_index": 1,
+          "row_start": 1,
+          "row_end": 6,
+          "preview": "Table A-1: Hard Copy Storage Sanitization\nHard Copy Storage\nPaper and microforms\nClear: | N/A, see Destroy.\nPurge: | N/A, see Destroy\nDestroy: | Destroy paper u"
+        }
+      }
+    },
+    {
+      "id": "q26",
+      "question": "How is a router or switch cleared by a full manufacturer's reset?",
+      "source": "nistspecialpublication800-88r1.pdf",
+      "gold_page": 35,
+      "gold_table": 2,
+      "gold_row": 3,
+      "gold_row_text": "Clear: | Perform a full manufacturer’s reset to reset the router or switch back to its factory default settings.",
+      "baseline": {
+        "recall@5": 1.0,
+        "mrr@10": 0.5,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 2,
+        "top_chunk": {
+          "page": 36,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "NIST SP 800-88 Rev. 1  Guidelines for Media Sanitization \nPurge:   See Destroy.  Most routers and switches only offer capabilities to Clear (and not Purge) the "
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 35,
+          "table_index": 2,
+          "row_start": 1,
+          "row_end": 3,
+          "preview": "Table A-2: Networking Device Sanitization\nNetworking Devices\nRouters and Switches (home, home office, enterprise)\nClear: | Perform a full manufacturer’s reset t"
+        }
+      }
+    },
+    {
+      "id": "q27",
+      "question": "Which menu path is used to clear an Apple iPhone or iPad, according to the mobile device sanitization table?",
+      "source": "nistspecialpublication800-88r1.pdf",
+      "gold_page": 36,
+      "gold_table": 2,
+      "gold_row": 3,
+      "gold_row_text": "Clear: | Select the full sanitize option (typically in the ‘Settings > General > Reset > Erase All Content and Settings’ menu). (The sanitization operation should take only minutes as Cryptographic Erase is supported. This assumes that encryption is on and that all data has been encrypted.) Sanitization performed via a remote wipe should be treated as a Clear operation, and it is not possible to verify the sanitization results.",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 12,
+        "top_chunk": {
+          "page": 38,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "Clear operation, and it is not possible to verify the sanitization results. \nPurge: See Destroy.  Many mobile devices only offer capabilities to Clear (and not "
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 1.0,
+        "citation_hit@1": 1.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 1,
+        "top_chunk": {
+          "page": 36,
+          "table_index": 2,
+          "row_start": 1,
+          "row_end": 3,
+          "preview": "Table A-3: Mobile Device Sanitization\nMobile Devices (If a device has removable storage – first check for encryption and unencrypt if so – then remove the remov"
+        }
+      }
+    },
+    {
+      "id": "q28",
+      "question": "Which documents are relevant to the media encryption considerations for cryptographic erase?",
+      "source": "nistspecialpublication800-88r1.pdf",
+      "gold_page": 57,
+      "gold_table": 1,
+      "gold_row": 3,
+      "gold_row_text": "Media Encryption | The security strength and validity of implementation of the encryption algorithm/mode used for protection of the Target Data. | FIPS 140-227 FIPS 197 SP 800-38A (not including ECB) SP 800-38E",
+      "baseline": {
+        "recall@5": 0.0,
+        "mrr@10": 0.0,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 0.0,
+        "gold_row_intact": 0.0,
+        "first_relevant_rank": null,
+        "top_chunk": {
+          "page": 29,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "taken. \nCryptographic Erase has different verification considerations than procedures such as \nrewriting or block erasing, because the contents of the physical "
+        }
+      },
+      "table_aware": {
+        "recall@5": 1.0,
+        "mrr@10": 0.5,
+        "citation_hit@1": 0.0,
+        "citation_hit@5": 1.0,
+        "gold_row_intact": 1.0,
+        "first_relevant_rank": 2,
+        "top_chunk": {
+          "page": 29,
+          "table_index": null,
+          "row_start": null,
+          "row_end": null,
+          "preview": "taken.\nCryptographic Erase has different verification considerations than procedures such as\nrewriting or block erasing, because the contents of the physical me"
+        }
+      }
+    }
+  ]
+}
