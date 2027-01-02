@@ -332,3 +332,19 @@ def test_pacer_token_window_and_durations():
     pacer.acquire(300)
     assert fake.now >= 60 and pacer.waited == fake.now
     assert pacing.parse_duration("1m2.5s") == 62.5 and pacing.parse_duration("250ms") == 0.25
+
+
+def test_pacer_spaces_requests_after_initial_burst():
+    fake = FakeGroq()
+    pacer = pacing.Pacer(rpm=10, clock=lambda: fake.now, sleep=fake.sleep)
+    for _ in range(10):
+        pacer.acquire(100)
+    assert not fake.sleeps
+    pacer.acquire(100)
+    assert fake.now == 6.0
+    fake.now += 54.0
+    for _ in range(9):
+        pacer.acquire(100)
+    assert fake.now == 60.0
+    pacer.acquire(100)
+    assert fake.now == 66.0

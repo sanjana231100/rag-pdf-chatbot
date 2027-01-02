@@ -63,12 +63,14 @@ def retry_after(e):
 
 
 class Pacer:
-    """Sliding one-minute window over requests and tokens. None disables a limit."""
+    """Paces requests as Groq refills its allowance and limits tokens over a sliding minute. None disables a limit."""
 
     def __init__(self, rpm=None, tpm=None, clock=time.monotonic, sleep=time.sleep):
         self.rpm, self.tpm = rpm, tpm
         self.clock, self.sleep = clock, sleep
         self.recent = deque()
+        self.request_budget = float(rpm) if rpm else 0.0
+        self.bucket_at = None
         self.expected_output = 300
         self.waited = 0.0
         self.calls = self.input_tokens = self.output_tokens = self.retries = 0
@@ -88,17 +90,27 @@ class Pacer:
         self.waited += self.clock() - start
 
     def acquire(self, estimate):
-        while self.recent:
+        # Groq refills the request allowance continuously, one request every
+        # 60 / rpm seconds, rather than freeing a whole batch after a minute.
+        while True:
             now = self.clock()
             while self.recent and now - self.recent[0][0] >= WINDOW_S:
                 self.recent.popleft()
-            if not self.recent:
+            over_tpm = bool(self.tpm and self.recent and sum(t for _, t in self.recent) + estimate > self.tpm)
+            rpm_wait = 0.0
+            if self.rpm:
+                if self.bucket_at is not None:
+                    elapsed = max(0.0, now - self.bucket_at)
+                    self.request_budget = min(float(self.rpm), self.request_budget + elapsed * self.rpm / WINDOW_S)
+                self.bucket_at = now
+                if self.request_budget < 1.0 - 1e-9:
+                    rpm_wait = (1.0 - self.request_budget) * WINDOW_S / self.rpm
+            if not over_tpm and rpm_wait <= 0:
+                if self.rpm:
+                    self.request_budget = max(0.0, self.request_budget - 1.0)
                 return
-            over_rpm = self.rpm and len(self.recent) >= self.rpm
-            over_tpm = self.tpm and sum(t for _, t in self.recent) + estimate > self.tpm
-            if not (over_rpm or over_tpm):
-                return
-            self.wait(WINDOW_S - (now - self.recent[0][0]) + 0.01)
+            tpm_wait = WINDOW_S - (now - self.recent[0][0]) + 0.01 if over_tpm else 0.0
+            self.wait(max(rpm_wait, tpm_wait))
 
     def call(self, fn, prompt_chars):
         estimate = prompt_chars // 4 + self.expected_output
@@ -108,6 +120,8 @@ class Pacer:
             try:
                 message = fn()
             except Exception as e:
+                if self.rpm:
+                    self.request_budget = min(float(self.rpm), self.request_budget + 1.0)
                 limited = is_rate_limit(e)
                 if not (limited or is_transient(e)):
                     self.error = e
@@ -115,7 +129,8 @@ class Pacer:
                 self.waited += self.clock() - start
                 delay = retry_after(e) if limited else None
                 delay = min(5.0 * 2 ** attempt, 60.0) if delay is None else delay
-                if delay > MAX_WAIT_S or attempt == MAX_ATTEMPTS - 1:
+                daily = limited and ("per day" in str(e).lower() or "(rpd)" in str(e).lower() or "(tpd)" in str(e).lower())
+                if daily or delay > MAX_WAIT_S or attempt == MAX_ATTEMPTS - 1:
                     self.error = StopRun(str(e)[:300])
                     raise self.error from e
                 self.retries += 1
