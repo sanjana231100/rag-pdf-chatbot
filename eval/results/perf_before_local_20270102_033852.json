@@ -1,0 +1,184 @@
+{
+ "label": "before",
+ "command": "python eval/perf_benchmark.py --model local --questions 10 --levels \"\" --repo ../before-checkout --label before",
+ "git_sha": "354ebd782449e094d8c9352c3fab2c66f700201b",
+ "model": "Qwen2.5-1.5B-Instruct (Q4_K_M) on CPU through llama.cpp, one call at a time",
+ "cpu": "Intel(R) Xeon(R) Processor",
+ "logical_cpus": 4,
+ "stages": {
+  "setup": {
+   "n": 10,
+   "p50": 243.4,
+   "p95": 247.3,
+   "mean": 271.1
+  },
+  "gate": {
+   "n": 10,
+   "p50": 12.0,
+   "p95": 13.0,
+   "mean": 11.9
+  },
+  "retrieval": {
+   "n": 10,
+   "p50": 10.4,
+   "p95": 10.6,
+   "mean": 10.5
+  },
+  "generation": {
+   "n": 10,
+   "p50": 5325.8,
+   "p95": 5614.8,
+   "mean": 5111.6
+  },
+  "citations": {
+   "n": 10,
+   "p50": 5185.0,
+   "p95": 5272.1,
+   "mean": 5064.5
+  },
+  "total": {
+   "n": 10,
+   "p50": 10749.0,
+   "p95": 11228.7,
+   "mean": 10469.6
+  }
+ },
+ "model_calls": {
+  "mean": 6.0,
+  "min": 6,
+  "max": 6
+ },
+ "load": [],
+ "items": [
+  {
+   "gate": 11.5,
+   "retrieval": 10.6,
+   "generation": 5491.5,
+   "citations": 5185.0,
+   "total": 10940.1,
+   "setup": 241.5,
+   "question": "How many days of paid annual leave are full-time employees entitled to?",
+   "model_calls": 6,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": null
+  },
+  {
+   "gate": 12.9,
+   "retrieval": 10.6,
+   "generation": 4891.8,
+   "citations": 5201.9,
+   "total": 10364.6,
+   "setup": 247.3,
+   "question": "How many sick leave days are provided per year?",
+   "model_calls": 6,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": null
+  },
+  {
+   "gate": 12.6,
+   "retrieval": 10.6,
+   "generation": 5335.6,
+   "citations": 5146.8,
+   "total": 10749.0,
+   "setup": 243.4,
+   "question": "What is the standard working week in hours?",
+   "model_calls": 6,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": null
+  },
+  {
+   "gate": 12.0,
+   "retrieval": 9.8,
+   "generation": 4576.9,
+   "citations": 4760.8,
+   "total": 9606.1,
+   "setup": 246.6,
+   "question": "When are annual salary reviews conducted?",
+   "model_calls": 6,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": null
+  },
+  {
+   "gate": 13.0,
+   "retrieval": 10.6,
+   "generation": 5614.8,
+   "citations": 5380.8,
+   "total": 11266.1,
+   "setup": 246.9,
+   "question": "During what period are new employees not permitted to work remotely?",
+   "model_calls": 6,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": null
+  },
+  {
+   "gate": 10.6,
+   "retrieval": 10.2,
+   "generation": 4521.6,
+   "citations": 4774.4,
+   "total": 9561.5,
+   "setup": 244.7,
+   "question": "What is the annual wellness reimbursement amount?",
+   "model_calls": 6,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": null
+  },
+  {
+   "gate": 11.2,
+   "retrieval": 9.7,
+   "generation": 5325.8,
+   "citations": 5199.3,
+   "total": 10785.0,
+   "setup": 239.0,
+   "question": "What notice period is required for employees who want to resign?",
+   "model_calls": 6,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": null
+  },
+  {
+   "gate": 9.4,
+   "retrieval": 10.4,
+   "generation": 4079.7,
+   "citations": 4490.8,
+   "total": 9113.6,
+   "setup": 523.3,
+   "question": "Is dental coverage included in the medical plan?",
+   "model_calls": 6,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": null
+  },
+  {
+   "gate": 13.5,
+   "retrieval": 9.8,
+   "generation": 5589.4,
+   "citations": 5233.5,
+   "total": 11081.6,
+   "setup": 235.4,
+   "question": "Within how many days must conflicts of interest be declared to HR?",
+   "model_calls": 6,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": null
+  },
+  {
+   "gate": 12.7,
+   "retrieval": 12.4,
+   "generation": 5688.9,
+   "citations": 5272.1,
+   "total": 11228.7,
+   "setup": 242.5,
+   "question": "I want to take 15 days of leave this year and carry the rest. How many days can I carry forward?",
+   "model_calls": 6,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": null
+  }
+ ]
+}

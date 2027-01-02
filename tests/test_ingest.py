@@ -1,5 +1,3 @@
-import os
-
 import pytest
 from langchain_core.documents import Document
 
@@ -64,25 +62,28 @@ def test_empty_pdf_raises(monkeypatch):
         load_and_split_pdf("empty.pdf")
 
 
-def test_file_like_source_is_read_and_temp_file_removed(monkeypatch):
-    seen = {}
+def test_file_like_source_is_read_in_memory(monkeypatch):
+    import io
+    import tempfile
+    from pathlib import Path
 
-    class TrackingLoader:
-        def __init__(self, path):
-            seen["path"] = path
-            assert os.path.exists(path)
-            assert path.endswith(".pdf")
+    def no_disk(*_a, **_k):
+        raise AssertionError("uploads must stay in memory")
 
-        def load(self):
-            return [Document(page_content="D" * 80, metadata={"page": 0, "source": "upload.pdf"})]
+    monkeypatch.setattr(tempfile, "NamedTemporaryFile", no_disk)
+    path = Path(__file__).resolve().parents[1] / "data" / "knowledge_base" / "kb_hr_policy.pdf"
+    for table_aware in (False, True):
+        upload = io.BytesIO(path.read_bytes())
+        upload.name = "mine.pdf"
+        chunks = load_and_split_pdf(upload, table_aware=table_aware)
+        on_disk = load_and_split_pdf(str(path), table_aware=table_aware)
+        assert [c.page_content for c in chunks] == [c.page_content for c in on_disk]
+        assert chunks[0].metadata["source"] == "mine.pdf" and chunks[0].metadata["page"] == 1
 
-    monkeypatch.setattr("src.ingest.PyPDFLoader", TrackingLoader)
 
-    class Upload:
-        def read(self):
-            return b"%PDF-1.4 not a real parser input"
+@pytest.mark.parametrize("table_aware", [False, True])
+def test_corrupt_upload_is_a_value_error(table_aware):
+    import io
 
-    chunks = load_and_split_pdf(Upload())
-
-    assert chunks[0].metadata["page"] == 1
-    assert not os.path.exists(seen["path"])
+    with pytest.raises(ValueError, match="Could not read"):
+        load_and_split_pdf(io.BytesIO(b"not a pdf"), table_aware=table_aware)

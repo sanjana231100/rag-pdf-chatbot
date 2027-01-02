@@ -1,13 +1,9 @@
 import streamlit as st
 import hashlib
 import os
-from src.ingest import load_and_split_pdf
+from src import pipeline
 from src.table_ingest import citation_label
 from src.hybrid_retriever import chunk_key
-from src.vectorstore import build_vectorstore, drop_vectorstore, load_knowledge_base
-from src.rag_chain import build_rag_chain, ask, drop_session, new_session_id
-from src.confidence import score_retrieval_confidence, should_fallback, build_fallback_response
-from src.citation_verifier import verify_sources
 from src.reranker import reranker_enabled
 
 st.set_page_config(
@@ -68,26 +64,59 @@ def render_confidence_bar(confidence):
     st.caption(f":{color}[Retrieval confidence: {confidence:.0%} ({label})]")
 
 
+STAGE_LABELS = {
+    "gate": "Scoring retrieval confidence...",
+    "rewrite": "Reading the conversation...",
+    "retrieval": "Retrieving chunks...",
+    "generation": "Writing an answer...",
+    "citations": "Verifying citations...",
+}
+
+
+def render_answer(entry, show_debug):
+    render_confidence_bar(entry.get("confidence", 0))
+    if entry.get("citation_status") in ("error", "timeout"):
+        st.caption("⚠️ The citation check did not finish, so no sources were verified.")
+    render_sources(entry.get("verified", []), entry.get("unverified", []))
+    unsupported = entry.get("unsupported", [])
+    if unsupported:
+        with st.expander(f"❓ Statements without a supporting source ({len(unsupported)})"):
+            for claim in unsupported:
+                st.markdown(f"- {claim}")
+    if entry.get("unchecked"):
+        st.caption(f"The last {entry['unchecked']} statements were not checked.")
+    if show_debug and entry.get("debug"):
+        with st.expander("🔬 Retrieval debug"):
+            st.json(entry["debug"])
+
+
 def end_session():
     """Drop this visitor's history and private index."""
-    drop_session(st.session_state.get("session_id"))
-    drop_vectorstore(st.session_state.get("vectorstore"))
-    for key in ("vectorstore", "chunks", "chain", "processed_file", "file_digest",
-                "session_id", "active_mode", "kb_loaded"):
+    pipeline.sessions.delete(st.session_state.get("session_id"))
+    for key in ("chunks", "processed_file", "file_digest", "session_id", "active_mode"):
         st.session_state.pop(key, None)
     st.session_state.messages = []
     st.session_state.source_history = []
 
 
-def start_session(vectorstore, chunks, chain, name, active_mode):
+def start_session(index, active_mode):
     end_session()
-    st.session_state.vectorstore = vectorstore
-    st.session_state.chunks = chunks
-    st.session_state.chain = chain
-    st.session_state.processed_file = name
+    try:
+        session = pipeline.sessions.create(index, active_mode)
+    except pipeline.SessionsFull as e:
+        st.error(str(e))
+        st.stop()
+    st.session_state.chunks = index.chunks
+    st.session_state.processed_file = index.name
     st.session_state.active_mode = active_mode
-    st.session_state.session_id = new_session_id()
+    st.session_state.session_id = session.id
 
+
+if st.session_state.get("session_id") and st.session_state.session_id not in pipeline.sessions:
+    expired_digest = st.session_state.get("file_digest")
+    end_session()
+    st.session_state.expired_digest = expired_digest
+    st.warning("Your session expired, so the conversation was cleared.")
 
 with st.sidebar:
     st.header("Mode")
@@ -107,78 +136,64 @@ with st.sidebar:
             help="Text-based PDFs only."
         )
 
-        if st.session_state.get("active_mode") == "kb":
+        if st.session_state.get("active_mode") == "kb" or \
+                (uploaded_file is None and st.session_state.get("active_mode") == "personal"):
             end_session()
 
-        if uploaded_file is not None:
+        if uploaded_file is None:
+            st.session_state.pop("expired_digest", None)
+        else:
             digest = hashlib.sha256(uploaded_file.getvalue()).hexdigest()
+            if st.session_state.get("expired_digest") == digest:
+                if st.button("Load this document again"):
+                    st.session_state.pop("expired_digest")
+                else:
+                    st.info("This document was unloaded after the session expired.")
+                    st.stop()
+            st.session_state.pop("expired_digest", None)
             if st.session_state.get("file_digest") != digest or \
-                    st.session_state.get("processed_file") != uploaded_file.name:
+                    st.session_state.get("processed_file") != os.path.basename(uploaded_file.name):
                 end_session()
 
-                with st.spinner("Reading and chunking PDF..."):
-                    try:
-                        chunks = load_and_split_pdf(uploaded_file)
-                    except ValueError as e:
-                        st.error(str(e))
-                        st.stop()
-                for chunk in chunks:
-                    chunk.metadata["source"] = uploaded_file.name
+                try:
+                    with st.spinner("Reading the PDF and building the index..."):
+                        uploaded_file.seek(0)
+                        index = pipeline.index_upload(uploaded_file, uploaded_file.name)
+                except ValueError as e:
+                    st.error(str(e))
+                    st.stop()
 
-                with st.spinner("Building vector store and BM25 index..."):
-                    vectorstore = build_vectorstore(chunks)
-
-                with st.spinner("Initialising hybrid RAG chain..."):
-                    try:
-                        chain = build_rag_chain(vectorstore, chunks)
-                    except Exception:
-                        drop_vectorstore(vectorstore)
-                        raise
-
-                start_session(vectorstore, chunks, chain, uploaded_file.name, "personal")
+                start_session(index, "personal")
                 st.session_state.file_digest = digest
 
-                st.success(f"Ready! {len(chunks)} chunks indexed.")
+                st.success(f"Ready! {len(index.chunks)} chunks indexed.")
 
-        if "chunks" in st.session_state and st.session_state.get("active_mode") == "personal":
+        if st.session_state.get("active_mode") == "personal":
             st.divider()
             st.metric("Chunks indexed", len(st.session_state.chunks))
             st.caption(f"📄 {st.session_state.processed_file}")
 
     else:
         st.subheader("Knowledge base")
+        st.session_state.pop("expired_digest", None)
 
-        if "kb_loaded" not in st.session_state or not st.session_state.kb_loaded or \
-                st.session_state.get("active_mode") != "kb":
-
+        if st.session_state.get("active_mode") != "kb":
+            end_session()
             with st.spinner("Loading knowledge base..."):
-                kb_vectorstore = load_knowledge_base()
+                index = pipeline.knowledge_base()
 
-            if kb_vectorstore is None:
+            if index is None:
                 st.error("Knowledge base not found.")
                 st.info(
                     "The sample handbook index is missing. From the project root:\n"
                     "```\npython scripts/seed_knowledge_base.py\n```"
                 )
                 st.stop()
-            else:
-                kb_chunks_raw = kb_vectorstore.get()
-                from langchain_core.documents import Document
-                chunks = [
-                    Document(page_content=pc, metadata=meta)
-                    for pc, meta in zip(
-                        kb_chunks_raw["documents"],
-                        kb_chunks_raw["metadatas"]
-                    )
-                ]
-                chain = build_rag_chain(kb_vectorstore, chunks)
-                start_session(kb_vectorstore, chunks, chain, "knowledge_base", "kb")
-                st.session_state.kb_loaded = True
-                st.success(f"Loaded — {len(chunks)} chunks ready.")
+            start_session(index, "kb")
+            st.success(f"Loaded — {len(index.chunks)} chunks ready.")
 
-        if st.session_state.get("kb_loaded"):
-            st.divider()
-            st.metric("Chunks indexed", len(st.session_state.chunks))
+        st.divider()
+        st.metric("Chunks indexed", len(st.session_state.chunks))
 
     st.divider()
     st.subheader("Pipeline")
@@ -195,7 +210,7 @@ with st.sidebar:
     if st.button("Clear conversation", use_container_width=True):
         st.session_state.messages = []
         st.session_state.source_history = []
-        drop_session(st.session_state.get("session_id"))
+        pipeline.clear_history(st.session_state.get("session_id"))
         st.rerun()
 
 if "messages" not in st.session_state:
@@ -204,7 +219,7 @@ if "messages" not in st.session_state:
 if "source_history" not in st.session_state:
     st.session_state.source_history = []
 
-if "chain" not in st.session_state:
+if "session_id" not in st.session_state:
     if mode == "📄 Personal document":
         st.info("👈 Upload a PDF in the sidebar to get started.")
     else:
@@ -217,72 +232,49 @@ for i, message in enumerate(st.session_state.messages):
         if message["role"] == "assistant":
             source_index = i // 2
             if source_index < len(st.session_state.source_history):
-                entry = st.session_state.source_history[source_index]
-                render_confidence_bar(entry.get("confidence", 0))
-                render_sources(
-                    entry.get("verified", []),
-                    entry.get("unverified", [])
-                )
-                if show_debug and entry.get("debug"):
-                    with st.expander("🔬 Retrieval debug"):
-                        st.json(entry["debug"])
+                render_answer(st.session_state.source_history[source_index], show_debug)
 
 if question := st.chat_input("Ask something about your document..."):
 
-    st.session_state.messages.append({"role": "user", "content": question})
     with st.chat_message("user"):
         st.write(question)
 
     with st.chat_message("assistant"):
-        with st.spinner("Scoring retrieval confidence..."):
-            confidence = score_retrieval_confidence(
-                st.session_state.vectorstore,
-                question
-            )
+        status = st.empty()
+        status.caption(STAGE_LABELS["gate"])
+        try:
+            session = pipeline.sessions.get(st.session_state.session_id)
+            if session is None:
+                raise pipeline.SessionClosed()
+            result = pipeline.answer(session, question, on_stage=lambda name: status.caption(STAGE_LABELS[name]))
+        except pipeline.SessionClosed:
+            st.rerun()
+        except (pipeline.PipelineTimeout, pipeline.SessionBusy) as e:
+            status.empty()
+            st.error(f"{e} Please try again.")
+            st.stop()
+        status.empty()
 
-        debug_info = {"confidence": confidence, "fallback": False}
+        debug_info = {"confidence": result["confidence"], "fallback": result["is_fallback"],
+                      "model_calls": result["model_calls"], "timings_ms": result["timings_ms"]}
+        if not result["is_fallback"]:
+            debug_info.update(chunks_retrieved=len(result["source_documents"]),
+                              verified=len(result["verified_sources"]),
+                              unverified=len(result["unverified_sources"]),
+                              verification_rate=result["verification_rate"],
+                              citation_status=result["citation_status"])
+        entry = {
+            "verified": result["verified_sources"],
+            "unverified": result["unverified_sources"],
+            "unsupported": result["unsupported_claims"],
+            "unchecked": result["unchecked_claims"],
+            "citation_status": result["citation_status"],
+            "confidence": result["confidence"],
+            "debug": debug_info
+        }
+        st.session_state.messages.append({"role": "user", "content": question})
+        st.session_state.messages.append({"role": "assistant", "content": result["answer"]})
+        st.session_state.source_history.append(entry)
 
-        if should_fallback(confidence):
-            result = build_fallback_response(question, confidence)
-            verified_sources = []
-            unverified_sources = []
-            debug_info["fallback"] = True
-        else:
-            with st.spinner("Retrieving chunks..."):
-                result = ask(
-                    st.session_state.chain,
-                    question,
-                    session_id=st.session_state.session_id
-                )
-                result["confidence"] = confidence
-                debug_info["chunks_retrieved"] = len(result.get("source_documents", []))
-
-            with st.spinner("Verifying citations..."):
-                verification = verify_sources(
-                    result["answer"],
-                    result["source_documents"]
-                )
-            verified_sources = verification["verified_sources"]
-            unverified_sources = verification["unverified_sources"]
-            debug_info["verified"] = len(verified_sources)
-            debug_info["unverified"] = len(unverified_sources)
-            debug_info["verification_rate"] = verification["verification_rate"]
-
-        answer = result["answer"]
-        confidence_val = result.get("confidence", confidence)
-
-        st.write(answer)
-        render_confidence_bar(confidence_val)
-        render_sources(verified_sources, unverified_sources)
-
-        if show_debug:
-            with st.expander("🔬 Retrieval debug"):
-                st.json(debug_info)
-
-    st.session_state.messages.append({"role": "assistant", "content": answer})
-    st.session_state.source_history.append({
-        "verified": verified_sources,
-        "unverified": unverified_sources,
-        "confidence": confidence_val,
-        "debug": debug_info
-    })
+        st.write(result["answer"])
+        render_answer(entry, show_debug)

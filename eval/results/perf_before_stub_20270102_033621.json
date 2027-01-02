@@ -1,0 +1,371 @@
+{
+ "label": "before",
+ "command": "python eval/perf_benchmark.py --model stub --requests 40 --repo ../before-checkout --label before",
+ "git_sha": "354ebd782449e094d8c9352c3fab2c66f700201b",
+ "model": "stub with a fixed 100 ms delay per call and a fixed three-sentence answer (the same fixed citation verdicts for both check styles)",
+ "cpu": "Intel(R) Xeon(R) Processor",
+ "logical_cpus": 4,
+ "stages": {
+  "setup": {
+   "n": 20,
+   "p50": 236.9,
+   "p95": 364.5,
+   "mean": 256.3
+  },
+  "gate": {
+   "n": 20,
+   "p50": 12.3,
+   "p95": 13.4,
+   "mean": 12.3
+  },
+  "retrieval": {
+   "n": 20,
+   "p50": 9.6,
+   "p95": 10.8,
+   "mean": 9.6
+  },
+  "generation": {
+   "n": 20,
+   "p50": 100.1,
+   "p95": 100.1,
+   "mean": 100.1
+  },
+  "citations": {
+   "n": 20,
+   "p50": 1100.9,
+   "p95": 1101.1,
+   "mean": 1111.0
+  },
+  "total": {
+   "n": 20,
+   "p50": 1463.3,
+   "p95": 1658.3,
+   "mean": 1489.2
+  }
+ },
+ "model_calls": {
+  "mean": 12.1,
+  "min": 12,
+  "max": 14
+ },
+ "load": [
+  {
+   "concurrency": 1,
+   "requests": 40,
+   "errors": 0,
+   "seconds": 59.2,
+   "throughput_rps": 0.68,
+   "latency_ms": {
+    "n": 40,
+    "p50": 1457.9,
+    "p95": 1643.2,
+    "mean": 1479.9
+   },
+   "calls_per_request": 12.1
+  },
+  {
+   "concurrency": 4,
+   "requests": 40,
+   "errors": 0,
+   "seconds": 16.06,
+   "throughput_rps": 2.49,
+   "latency_ms": {
+    "n": 40,
+    "p50": 1531.2,
+    "p95": 1762.7,
+    "mean": 1559.3
+   },
+   "calls_per_request": 12.1
+  },
+  {
+   "concurrency": 8,
+   "requests": 40,
+   "errors": 2,
+   "seconds": 11.22,
+   "throughput_rps": 3.39,
+   "latency_ms": {
+    "n": 38,
+    "p50": 1983.5,
+    "p95": 2929.5,
+    "mean": 2118.4
+   },
+   "calls_per_request": 11.5
+  },
+  {
+   "concurrency": 16,
+   "requests": 40,
+   "errors": 2,
+   "seconds": 10.12,
+   "throughput_rps": 3.76,
+   "latency_ms": {
+    "n": 38,
+    "p50": 4119.3,
+    "p95": 4569.8,
+    "mean": 3735.2
+   },
+   "calls_per_request": 11.5
+  }
+ ],
+ "items": [
+  {
+   "gate": 13.0,
+   "retrieval": 10.7,
+   "generation": 100.1,
+   "citations": 1101.0,
+   "total": 1470.2,
+   "setup": 245.5,
+   "question": "How many days of paid annual leave are full-time employees entitled to?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 10.7,
+   "retrieval": 10.8,
+   "generation": 100.1,
+   "citations": 1101.0,
+   "total": 1475.3,
+   "setup": 252.8,
+   "question": "How many days in advance must leave be approved?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 10.3,
+   "retrieval": 11.2,
+   "generation": 100.1,
+   "citations": 1100.9,
+   "total": 1467.5,
+   "setup": 245.1,
+   "question": "How many unused leave days can be carried forward to the next year?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 12.3,
+   "retrieval": 9.6,
+   "generation": 100.1,
+   "citations": 1100.9,
+   "total": 1465.4,
+   "setup": 242.5,
+   "question": "How many sick leave days are provided per year?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 13.0,
+   "retrieval": 9.8,
+   "generation": 100.1,
+   "citations": 1101.0,
+   "total": 1740.1,
+   "setup": 516.2,
+   "question": "When is a medical certificate required for sick leave?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 11.8,
+   "retrieval": 8.3,
+   "generation": 100.1,
+   "citations": 1100.8,
+   "total": 1439.0,
+   "setup": 217.9,
+   "question": "Can sick leave be carried forward to the next year?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 12.6,
+   "retrieval": 8.4,
+   "generation": 100.1,
+   "citations": 1101.1,
+   "total": 1459.1,
+   "setup": 236.9,
+   "question": "What is the standard working week in hours?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 12.1,
+   "retrieval": 8.6,
+   "generation": 100.1,
+   "citations": 1101.1,
+   "total": 1494.8,
+   "setup": 272.9,
+   "question": "What is the overtime pay rate?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 9.8,
+   "retrieval": 8.5,
+   "generation": 100.1,
+   "citations": 1100.9,
+   "total": 1443.0,
+   "setup": 223.8,
+   "question": "After how many hours per week does overtime apply?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 11.1,
+   "retrieval": 8.3,
+   "generation": 100.1,
+   "citations": 1100.9,
+   "total": 1443.4,
+   "setup": 223.0,
+   "question": "When are annual salary reviews conducted?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 14.4,
+   "retrieval": 9.9,
+   "generation": 100.1,
+   "citations": 1101.0,
+   "total": 1453.4,
+   "setup": 228.0,
+   "question": "What percentage of base salary does the company contribute to the provident fund?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 12.8,
+   "retrieval": 8.8,
+   "generation": 100.1,
+   "citations": 1101.1,
+   "total": 1465.2,
+   "setup": 242.4,
+   "question": "How many days per week can employees work remotely?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 12.9,
+   "retrieval": 8.6,
+   "generation": 100.1,
+   "citations": 1101.0,
+   "total": 1587.0,
+   "setup": 364.5,
+   "question": "During what period are new employees not permitted to work remotely?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 13.4,
+   "retrieval": 10.2,
+   "generation": 100.1,
+   "citations": 1101.0,
+   "total": 1467.1,
+   "setup": 242.4,
+   "question": "What are the core working hours for remote employees?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 13.2,
+   "retrieval": 10.6,
+   "generation": 100.1,
+   "citations": 1100.9,
+   "total": 1451.3,
+   "setup": 226.6,
+   "question": "What percentage of the insurance premium does the company cover?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 12.9,
+   "retrieval": 9.7,
+   "generation": 100.1,
+   "citations": 1100.9,
+   "total": 1463.3,
+   "setup": 239.8,
+   "question": "What is the annual wellness reimbursement amount?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 12.9,
+   "retrieval": 10.7,
+   "generation": 100.1,
+   "citations": 1100.9,
+   "total": 1440.3,
+   "setup": 215.7,
+   "question": "Within how many days must wellness reimbursement claims be submitted?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 12.1,
+   "retrieval": 9.6,
+   "generation": 100.1,
+   "citations": 1100.9,
+   "total": 1449.8,
+   "setup": 227.1,
+   "question": "How many dependents are covered under the medical insurance?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 11.9,
+   "retrieval": 9.7,
+   "generation": 100.1,
+   "citations": 1100.9,
+   "total": 1449.8,
+   "setup": 227.3,
+   "question": "What notice period is required for employees who want to resign?",
+   "model_calls": 12,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": null
+  },
+  {
+   "gate": 12.0,
+   "retrieval": 9.5,
+   "generation": 100.1,
+   "citations": 1301.1,
+   "total": 1658.3,
+   "setup": 235.6,
+   "question": "What notice period is required for senior or managerial roles?",
+   "model_calls": 14,
+   "fallback": false,
+   "verified": 1,
+   "citation_status": null
+  }
+ ]
+}

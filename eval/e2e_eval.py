@@ -43,7 +43,7 @@ from src.rag_chain import HybridRetriever, answer_from_context, ask, build_rag_c
 RESULTS_DIR = os.path.join(ROOT, "eval", "results", "e2e")
 TOP_K = 5
 CONFIGS = ("hybrid", "dense", "oracle")
-MAX_APP_CITATION_CALLS = TOP_K * 3
+MAX_APP_CITATION_CALLS = 1
 GROQ_OPTIONS = {"max_retries": 0, "timeout": 120}
 
 
@@ -455,7 +455,7 @@ def parse_args(argv):
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--threshold", type=float, default=CONFIDENCE_THRESHOLD)
     p.add_argument("--app-citations", type=int, default=0, metavar="N",
-                   help="also run the app's citation check on the first N answered hybrid items (up to 15 calls each)")
+                   help="also run the app's citation check on the first N answered hybrid items (1 call each)")
     p.add_argument("--rpm", type=int, default=None, help=f"Groq requests per minute (default {FREE_RPM}, 0 is off)")
     p.add_argument("--tpm", type=int, default=None, help=f"Groq tokens per minute (default {FREE_TPM}, 0 is off)")
     p.add_argument("--fresh", action="store_true", help="start a new run even if an unfinished one exists")
@@ -559,7 +559,7 @@ def main(argv=None):
         "store": store, "chunks": chunks, "covered": covered, "embedder": get_embedder(),
         "llm": llm, "pacer": pacer, "backend": backend, "model": model, "threshold": args.threshold,
         "app_citations_left": left, "chains": {},
-        "cite_llm": PacedChat(inner=inner, pacer=pacer, max_tokens=8 if backend == "local" else None),
+        "cite_llm": PacedChat(inner=inner, pacer=pacer, max_tokens=200 if backend == "local" else None),
     }
     if "hybrid" in configs:
         retriever = HybridRetriever(vectorstore=store, bm25_index=build_bm25_index(chunks), chunks=chunks)

@@ -186,7 +186,7 @@ def _split_text(text, metadata, splitter):
 
 def extract_table_aware_chunks(path, source_name=None):
     """
-    Parse a PDF on disk and return table-aware chunks in reading order.
+    Parse a PDF path or file object and return table-aware chunks in reading order.
     """
     source_name = source_name or path
     splitter = RecursiveCharacterTextSplitter(

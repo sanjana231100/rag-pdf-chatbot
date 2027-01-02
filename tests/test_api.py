@@ -1,10 +1,10 @@
-import os
-
 import pytest
 from fastapi.testclient import TestClient
 from langchain_core.documents import Document
+from langchain_core.messages import AIMessage
 
 from api.main import _doc_to_source, _sessions, app
+from src import citation_verifier, confidence, ingest, pipeline, vectorstore
 
 
 @pytest.fixture
@@ -29,65 +29,76 @@ def test_ask_unknown_session_is_404(client):
     assert response.status_code == 404
 
 
+class _Model:
+    def __init__(self, reply):
+        self.reply, self.calls = reply, 0
+
+    def invoke(self, _messages, **_kw):
+        self.calls += 1
+        return AIMessage(content=self.reply)
+
+
+class _Retriever:
+    def __init__(self, docs):
+        self.docs = docs
+
+    def invoke(self, _query):
+        return self.docs
+
+
+def _session(docs=()):
+    index = pipeline.Index(object(), list(docs), _Retriever(list(docs)), "policy.pdf")
+    return _sessions.create(index, "personal").id
+
+
 def test_ask_below_threshold_does_not_call_the_llm(client, monkeypatch):
     def boom(*_args, **_kwargs):
-        raise AssertionError("LLM ask should not run on fallback")
+        raise AssertionError("LLM should not run on fallback")
 
-    monkeypatch.setattr("api.main.ask", boom)
-    monkeypatch.setattr("api.main.score_retrieval_confidence", lambda _vs, _q: 0.12)
-    _sessions["s"] = {"vectorstore": object(), "chain": object(), "chunks": [], "filename": "policy.pdf"}
+    monkeypatch.setattr(pipeline, "shared_chat_model", boom)
+    monkeypatch.setattr(confidence, "score_retrieval_confidence", lambda _vs, _q: 0.12)
 
-    response = client.post("/v1/ask", json={"question": "parental leave", "session_id": "s"})
+    response = client.post("/v1/ask", json={"question": "parental leave", "session_id": _session()})
 
     assert response.status_code == 200
     body = response.json()
     assert body["is_fallback"] is True
     assert body["confidence"] == 0.12
     assert body["verified_sources"] == []
+    assert body["model_calls"] == 0
     assert "parental leave" in body["answer"]
 
 
 def test_ask_at_threshold_returns_verified_sources(client, monkeypatch):
     doc = Document(page_content="A" * 400, metadata={"source": "/tmp/hr policy.pdf", "page": 3})
-    monkeypatch.setattr("api.main.score_retrieval_confidence", lambda _vs, _q: 0.13)
-    monkeypatch.setattr(
-        "api.main.ask",
-        lambda _chain, question, session_id="default": {
-            "answer": "Twenty days of annual leave.",
-            "source_documents": [doc],
-        },
-    )
-    monkeypatch.setattr(
-        "api.main.verify_sources",
-        lambda answer, docs: {
-            "verified_sources": docs,
-            "unverified_sources": [],
-            "verification_rate": 1.0,
-        },
-    )
-    _sessions["s"] = {"vectorstore": object(), "chain": object(), "chunks": [], "filename": "policy.pdf"}
+    monkeypatch.setattr(confidence, "score_retrieval_confidence", lambda _vs, _q: 0.13)
+    monkeypatch.setattr(pipeline, "shared_chat_model", lambda *_a: _Model("Twenty days of annual leave. Pets welcome."))
+    monkeypatch.setattr(citation_verifier, "get_llm", lambda: _Model('{"1": [1], "2": []}'))
 
-    response = client.post("/v1/ask", json={"question": "annual leave", "session_id": "s"})
+    response = client.post("/v1/ask", json={"question": "annual leave", "session_id": _session([doc])})
 
     assert response.status_code == 200
     body = response.json()
     assert body["is_fallback"] is False
-    assert body["answer"] == "Twenty days of annual leave."
+    assert body["answer"] == "Twenty days of annual leave. Pets welcome."
     assert body["verified_sources"][0]["source"] == "hr policy.pdf"
     assert body["verified_sources"][0]["page"] == 3
     assert len(body["verified_sources"][0]["content"]) == 300
+    assert body["unsupported_claims"] == ["Pets welcome."]
+    assert body["model_calls"] == 2
+    assert set(body["timings_ms"]) == {"setup", "gate", "retrieval", "generation", "citations", "total"}
 
 
 def test_ingest_indexes_pdf_and_lists_it(client, monkeypatch):
     chunks = [Document(page_content="leave policy " * 10, metadata={"page": 1, "source": "my notes.pdf"})]
 
-    def fake_load(path):
-        assert os.path.exists(path)
+    def fake_load(upload):
+        assert upload.read() == b"%PDF-1.4" and upload.name == "my notes.pdf"
         return chunks
 
-    monkeypatch.setattr("api.main.load_and_split_pdf", fake_load)
-    monkeypatch.setattr("api.main.build_vectorstore", lambda _chunks: object())
-    monkeypatch.setattr("api.main.build_rag_chain", lambda _vs, _chunks: object())
+    monkeypatch.setattr(ingest, "load_and_split_pdf", fake_load)
+    monkeypatch.setattr(vectorstore, "build_vectorstore", lambda _chunks: object())
+    monkeypatch.setattr(pipeline, "shared_chat_model", lambda *_a: _Model("ok"))
 
     response = client.post(
         "/v1/ingest",
@@ -113,13 +124,13 @@ def test_ingest_unreadable_pdf_is_422(client, monkeypatch):
     def fake_load(_path):
         raise ValueError("Could not extract text from this PDF.")
 
-    monkeypatch.setattr("api.main.load_and_split_pdf", fake_load)
+    monkeypatch.setattr(ingest, "load_and_split_pdf", fake_load)
     response = client.post("/v1/ingest", files={"file": ("scan.pdf", b"%PDF-1.4", "application/pdf")})
     assert response.status_code == 422
 
 
 def test_knowledge_base_missing_is_404(client, monkeypatch):
-    monkeypatch.setattr("api.main.load_knowledge_base", lambda: None)
+    monkeypatch.setattr(vectorstore, "load_knowledge_base", lambda: None)
     response = client.post("/v1/ask", json={"question": "leave?", "mode": "kb"})
     assert response.status_code == 404
 
@@ -132,30 +143,19 @@ def test_knowledge_base_ask_builds_a_session(client, monkeypatch):
                 "metadatas": [{"source": "kb_hr_policy.pdf", "page": 1}],
             }
 
-    monkeypatch.setattr("api.main.load_knowledge_base", lambda: FakeKB())
-    monkeypatch.setattr("api.main.build_rag_chain", lambda _vs, chunks: {"chunks": len(chunks)})
-    monkeypatch.setattr("api.main.score_retrieval_confidence", lambda _vs, _q: 0.4)
-    monkeypatch.setattr(
-        "api.main.ask",
-        lambda chain, question, session_id="default": {
-            "answer": "20 days",
-            "source_documents": [
-                Document(page_content="Annual leave is 20 days.", metadata={"source": "kb_hr_policy.pdf", "page": 1})
-            ],
-        },
-    )
-    monkeypatch.setattr(
-        "api.main.verify_sources",
-        lambda answer, docs: {"verified_sources": docs, "unverified_sources": [], "verification_rate": 1.0},
-    )
+    monkeypatch.setattr(vectorstore, "load_knowledge_base", lambda: FakeKB())
+    monkeypatch.setattr(confidence, "score_retrieval_confidence", lambda _vs, _q: 0.4)
+    monkeypatch.setattr(pipeline, "shared_chat_model", lambda *_a: _Model("20 days"))
+    monkeypatch.setattr(citation_verifier, "get_llm", lambda: _Model('{"1": [1]}'))
+    monkeypatch.setattr("src.rag_chain.hybrid_search", lambda _vs, _bm, chunks, _q, top_n: chunks)
 
     response = client.post("/v1/ask", json={"question": "annual leave", "mode": "kb"})
 
     assert response.status_code == 200
     assert response.json()["answer"] == "20 days"
     session = _sessions[response.json()["session_id"]]
-    assert session["mode"] == "kb"
-    assert len(session["chunks"]) == 1
+    assert session.mode == "kb"
+    assert len(session.index.chunks) == 1
 
 
 def test_doc_to_source_defaults_missing_metadata():

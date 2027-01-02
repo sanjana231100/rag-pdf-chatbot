@@ -1,0 +1,371 @@
+{
+ "label": "after",
+ "command": "python eval/perf_benchmark.py --model stub --requests 40 --label after",
+ "git_sha": "1169b7ca20eb1b7783fc4ac57568b6273832fb64",
+ "model": "stub with a fixed 100 ms delay per call and a fixed three-sentence answer (the same fixed citation verdicts for both check styles)",
+ "cpu": "Intel(R) Xeon(R) Processor",
+ "logical_cpus": 4,
+ "stages": {
+  "setup": {
+   "n": 20,
+   "p50": 8.7,
+   "p95": 10.0,
+   "mean": 8.8
+  },
+  "gate": {
+   "n": 20,
+   "p50": 8.8,
+   "p95": 11.1,
+   "mean": 9.1
+  },
+  "retrieval": {
+   "n": 20,
+   "p50": 7.5,
+   "p95": 8.8,
+   "mean": 7.7
+  },
+  "generation": {
+   "n": 20,
+   "p50": 100.1,
+   "p95": 100.1,
+   "mean": 100.1
+  },
+  "citations": {
+   "n": 20,
+   "p50": 100.2,
+   "p95": 100.2,
+   "mean": 100.2
+  },
+  "total": {
+   "n": 20,
+   "p50": 225.6,
+   "p95": 228.6,
+   "mean": 225.8
+  }
+ },
+ "model_calls": {
+  "mean": 2.0,
+  "min": 2,
+  "max": 2
+ },
+ "load": [
+  {
+   "concurrency": 1,
+   "requests": 40,
+   "errors": 0,
+   "seconds": 9.11,
+   "throughput_rps": 4.39,
+   "latency_ms": {
+    "n": 40,
+    "p50": 227.6,
+    "p95": 230.3,
+    "mean": 227.8
+   },
+   "calls_per_request": 2.0
+  },
+  {
+   "concurrency": 4,
+   "requests": 40,
+   "errors": 0,
+   "seconds": 2.81,
+   "throughput_rps": 14.23,
+   "latency_ms": {
+    "n": 40,
+    "p50": 275.2,
+    "p95": 298.0,
+    "mean": 274.1
+   },
+   "calls_per_request": 2.0
+  },
+  {
+   "concurrency": 8,
+   "requests": 40,
+   "errors": 0,
+   "seconds": 2.04,
+   "throughput_rps": 19.62,
+   "latency_ms": {
+    "n": 40,
+    "p50": 354.2,
+    "p95": 674.6,
+    "mean": 382.0
+   },
+   "calls_per_request": 2.0
+  },
+  {
+   "concurrency": 16,
+   "requests": 40,
+   "errors": 0,
+   "seconds": 1.45,
+   "throughput_rps": 27.52,
+   "latency_ms": {
+    "n": 40,
+    "p50": 555.3,
+    "p95": 608.1,
+    "mean": 509.8
+   },
+   "calls_per_request": 2.0
+  }
+ ],
+ "items": [
+  {
+   "gate": 9.6,
+   "retrieval": 8.2,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 228.6,
+   "setup": 10.4,
+   "question": "How many days of paid annual leave are full-time employees entitled to?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 9.6,
+   "retrieval": 7.5,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 227.2,
+   "setup": 10.0,
+   "question": "How many days in advance must leave be approved?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 8.7,
+   "retrieval": 8.6,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 225.6,
+   "setup": 8.1,
+   "question": "How many unused leave days can be carried forward to the next year?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 7.7,
+   "retrieval": 7.6,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 223.2,
+   "setup": 7.7,
+   "question": "How many sick leave days are provided per year?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 8.0,
+   "retrieval": 7.2,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 224.5,
+   "setup": 9.0,
+   "question": "When is a medical certificate required for sick leave?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 8.5,
+   "retrieval": 6.9,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 224.4,
+   "setup": 8.8,
+   "question": "Can sick leave be carried forward to the next year?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 11.6,
+   "retrieval": 11.2,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 231.8,
+   "setup": 8.8,
+   "question": "What is the standard working week in hours?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 8.4,
+   "retrieval": 6.9,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 223.9,
+   "setup": 8.4,
+   "question": "What is the overtime pay rate?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 8.1,
+   "retrieval": 7.0,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 224.1,
+   "setup": 8.7,
+   "question": "After how many hours per week does overtime apply?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 8.2,
+   "retrieval": 6.5,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 224.1,
+   "setup": 9.1,
+   "question": "When are annual salary reviews conducted?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 9.2,
+   "retrieval": 7.9,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 226.4,
+   "setup": 9.0,
+   "question": "What percentage of base salary does the company contribute to the provident fund?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 8.9,
+   "retrieval": 7.0,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 225.0,
+   "setup": 8.9,
+   "question": "How many days per week can employees work remotely?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 9.4,
+   "retrieval": 7.7,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 226.1,
+   "setup": 8.8,
+   "question": "During what period are new employees not permitted to work remotely?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 8.8,
+   "retrieval": 7.1,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 225.6,
+   "setup": 9.5,
+   "question": "What are the core working hours for remote employees?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 9.5,
+   "retrieval": 7.7,
+   "generation": 100.1,
+   "citations": 100.3,
+   "total": 226.2,
+   "setup": 8.6,
+   "question": "What percentage of the insurance premium does the company cover?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 9.7,
+   "retrieval": 7.9,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 225.7,
+   "setup": 7.9,
+   "question": "What is the annual wellness reimbursement amount?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 7.8,
+   "retrieval": 7.4,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 223.8,
+   "setup": 8.4,
+   "question": "Within how many days must wellness reimbursement claims be submitted?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 11.1,
+   "retrieval": 8.8,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 228.6,
+   "setup": 8.5,
+   "question": "How many dependents are covered under the medical insurance?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 10.7,
+   "retrieval": 7.5,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 226.8,
+   "setup": 8.4,
+   "question": "What notice period is required for employees who want to resign?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 8.8,
+   "retrieval": 7.2,
+   "generation": 100.1,
+   "citations": 100.2,
+   "total": 224.8,
+   "setup": 8.6,
+   "question": "What notice period is required for senior or managerial roles?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 1,
+   "citation_status": "ok"
+  }
+ ]
+}
