@@ -22,9 +22,7 @@ import csv
 import gzip
 import io
 import json
-import math
 import os
-import random
 import statistics
 import sys
 import time
@@ -43,6 +41,7 @@ from rank_bm25 import BM25Okapi
 from src.hybrid_retriever import build_bm25_index, bm25_search, reciprocal_rank_fusion
 from src.reranker import rerank
 from src.vectorstore import get_embedder
+from eval.metrics import mrr_at, ndcg_at, paired_bootstrap, recall_at
 
 CACHE_DIR = os.path.join(ROOT, "eval", ".cache", "scifact")
 RESULTS_DIR = os.path.join(ROOT, "eval", "results")
@@ -115,34 +114,6 @@ def load_scifact():
         for d in corpus
     ]
     return docs, test_queries, qrels, source
-
-
-def recall_at(ranked, relevant, k):
-    return len(set(ranked[:k]) & relevant) / len(relevant)
-
-
-def mrr_at(ranked, relevant, k):
-    for i, doc_id in enumerate(ranked[:k]):
-        if doc_id in relevant:
-            return 1.0 / (i + 1)
-    return 0.0
-
-
-def ndcg_at(ranked, relevant, k):
-    dcg = sum(1.0 / math.log2(i + 2) for i, d in enumerate(ranked[:k]) if d in relevant)
-    ideal = sum(1.0 / math.log2(i + 2) for i in range(min(len(relevant), k)))
-    return dcg / ideal if ideal else 0.0
-
-
-def paired_bootstrap(a, b, iters=2000, seed=7):
-    rng = random.Random(seed)
-    n = len(a)
-    diffs = []
-    for _ in range(iters):
-        idx = [rng.randrange(n) for _ in range(n)]
-        diffs.append(sum(b[i] - a[i] for i in idx) / n)
-    diffs.sort()
-    return diffs[int(0.025 * iters)], diffs[int(0.975 * iters)]
 
 
 def ids(docs):
@@ -271,6 +242,10 @@ def main():
         "candidates": CANDIDATES,
         "summary": summary,
         "comparisons": comparisons,
+        "per_query": [
+            {"id": qid, **{c: {m: round(v[n], 4) for m, v in per_query[c].items()} for c in CONFIGS}}
+            for n, (qid, _) in enumerate(queries)
+        ],
     }
     json_path = os.path.join(RESULTS_DIR, f"retrieval_benchmark_{stamp}.json")
     with open(json_path, "w") as f:

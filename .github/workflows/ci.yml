@@ -22,7 +22,16 @@ jobs:
         run: ruff check .
       - name: Test
         run: pytest
+      - name: Cache eval data
+        uses: actions/cache@v4
+        with:
+          path: |
+            eval/.cache/scifact
+            ~/.cache/huggingface
+          key: eval-data-v1
       - name: Table QA eval smoke
         run: |
           python scripts/download_table_pdfs.py
           python eval/table_qa_eval.py --limit 5
+      - name: Retrieval regression check
+        run: python eval/regression_gate.py
