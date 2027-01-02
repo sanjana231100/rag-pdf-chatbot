@@ -23,6 +23,8 @@ Each upload now gets its own in-memory index and a random session ID, citation c
 
 With a small local model, Qwen2.5-1.5B-Instruct (Q4_K_M), the pipeline answered 35/43 handbook questions correctly and 6/30 on a TechQA sample. With `openai/gpt-oss-120b` on Groq, it answered 40/43 handbook questions correctly. See [End-to-end answers](#end-to-end-answers) for the commands and intervals.
 
+The app and API share one pipeline that checks citations in a single model call. On 10 handbook questions with the local model, calls per answer fell from 6 to 2 while latency stayed about the same. See [Request path and performance](#request-path-and-performance).
+
 ## Live demo
 
 [huggingface.co/spaces/sanjana231100/rag-pdf-chatbot](https://huggingface.co/spaces/sanjana231100/rag-pdf-chatbot)
@@ -83,6 +85,7 @@ OpenAPI is at http://localhost:8001/docs.
 | POST | `/v1/ingest` | Index an uploaded PDF |
 | POST | `/v1/ask` | Ask a question |
 | GET | `/v1/documents?session_id=...` | Show the document for one session |
+| DELETE | `/v1/sessions/{session_id}` | End a session |
 | GET | `/v1/health` | Health check |
 | GET | `/docs` | OpenAPI docs |
 
@@ -117,7 +120,7 @@ flowchart TD
 
 PDFs are split into chunks of 500 characters with 50 overlap. Dense search uses `sentence-transformers/all-MiniLM-L6-v2`. BM25 tokens are lowercased, stripped of punctuation, and stemmed, so "Cells," and "cell" both become "cell". An optional flag can also keep a whole identifier such as `etch-07`. Reciprocal rank fusion uses k = 60 and keeps 20 candidates. By default the top 5 fused chunks go to the LLM. Set `USE_RERANKER=true` to load `cross-encoder/ms-marco-MiniLM-L-6-v2` and rescore those pairs.
 
-Below 0.13, `src/confidence.py` returns a fallback and does not call the LLM. Otherwise the LLM answers from the retrieved chunks. The citation check sends up to 3 claims from the answer to an LLM-as-judge. Verified and unverified chunks are listed separately.
+Below 0.13, `src/confidence.py` returns a fallback and does not call the LLM. Otherwise the LLM answers from the retrieved chunks. The citation check sends up to 10 claims from the answer and all retrieved chunks to an LLM-as-judge in one call. Verified and unverified chunks are listed separately, along with claims no chunk supports.
 
 Upload a PDF, or query the handbook already in the index.
 
@@ -135,11 +138,53 @@ Upload a PDF, or query the handbook already in the index.
 
 ## Sessions and correctness
 
-- **Isolation.** Every upload is indexed in its own in-memory Chroma collection, and every conversation gets a random session ID. Uploads are not written to disk and do not survive a restart. The sample handbook is shared through a read-only view, and each visitor has separate chat history.
-- **Citations.** The judge reads the full chunk. A source is verified only after a clear YES. Judge errors and empty answers leave sources unverified, and short answers are checked whole.
+- **Isolation.** Every upload is indexed in its own in-memory Chroma collection, and every conversation gets a random session ID. Uploads are parsed in memory and do not survive a restart. For API uploads over 1 MB, the web framework may buffer the file in a temporary file until the request ends. The sample handbook is shared through a read-only view, and each visitor has separate chat history.
+- **Citations.** The judge reads every chunk in full and maps each claim to the chunks that support it. Short claims and list items are included, up to 10 claims. A source counts as verified when it supports at least one claim, so a verified source does not vouch for the whole answer. Claims without support are listed separately, and claims past the tenth are reported as unchecked. Judge errors, malformed replies and empty answers leave sources unverified. The accuracy of the batched check has not been measured.
 - **Fusion.** Chunks carry a stable `chunk_id`. Fusion used to match on the first 100 characters, which could merge different chunks that share an opening, such as parts of one split table.
 
 On the table QA set (`python eval/table_qa_eval.py`), table-aware MRR@10 moved from 0.739 to 0.757 and citation hit@1 from 0.607 to 0.643. Recall@5 stayed at 0.893, and the baseline scores did not change. The gain comes from one question (q25) moving from rank 2 to rank 1. Results: [`eval/results/table_qa_20270102_020533.md`](eval/results/table_qa_20270102_020533.md).
+
+## Request path and performance
+
+The app and the API share one pipeline in `src/pipeline.py`.
+
+- **Loaded once.** The embedder, the chat client and the handbook index load once per process. Handbook conversations share that index and keep separate history.
+- **Sessions.** Each process holds up to 50 sessions (`MAX_SESSIONS`) and drops one after 30 idle minutes (`SESSION_TTL_S`). When full, the least recently used idle session goes. `DELETE /v1/sessions/{session_id}` ends one early. Removing the uploaded file in the app also ends it.
+- **Timeouts.** A model call gets 30 s (`LLM_TIMEOUT_S`) and a request 60 s (`REQUEST_TIMEOUT_S`). A timeout before the answer is ready returns 504. A timeout in the citation check returns the answer with no verified sources.
+- **Timing.** Each answer reports milliseconds per stage and the number of model calls, in the API response, the debug panel and the log.
+
+`eval/perf_benchmark.py` sends handbook questions to the API, each as a new conversation, on 4 CPU cores. The stub waits a fixed 100 ms per call and returns the same three-sentence answer. The local model is Qwen2.5-1.5B-Instruct (Q4_K_M). Neither measures Groq.
+
+```bash
+git worktree add ../before-checkout 354ebd7
+python eval/perf_benchmark.py --model stub --requests 40 --repo ../before-checkout --label before
+python eval/perf_benchmark.py --model stub --requests 40 --label after
+python eval/perf_benchmark.py --model local --questions 10 --levels "" --repo ../before-checkout --label before
+python eval/perf_benchmark.py --model local --questions 10 --levels "" --label after
+```
+
+| p50 / p95 ms | Stub before | Stub after | Local before | Local after |
+|---|---|---|---|---|
+| Setup and overhead | 236.9 / 364.5 | 8.7 / 10.0 | 243.4 / 247.3 | 10.7 / 11.5 |
+| Gate | 12.3 / 13.4 | 8.8 / 11.1 | 12.0 / 13.0 | 9.9 / 12.7 |
+| Retrieval | 9.6 / 10.8 | 7.5 / 8.8 | 10.4 / 10.6 | 7.7 / 10.3 |
+| Generation | 100.1 / 100.1 | 100.1 / 100.1 | 5325.8 / 5614.8 | 5231.3 / 5570.9 |
+| Citations | 1100.9 / 1101.1 | 100.2 / 100.2 | 5185.0 / 5272.1 | 5524.1 / 6270.8 |
+| Total | 1463.3 / 1658.3 | 225.6 / 228.6 | 10749.0 / 11228.7 | 10615.8 / 11857.4 |
+| Model calls per answer (mean) | 12.1 | 2.0 | 6.0 | 2.0 |
+
+The stub columns cover 20 requests and the local columns 10. Runs: stub [before](eval/results/perf_before_stub_20270102_033621.md) and [after](eval/results/perf_after_stub_20270102_033649.md), local [before](eval/results/perf_before_local_20270102_033852.md) and [after](eval/results/perf_after_local_20270102_034059.md).
+
+Load test with the stub, 40 requests per level:
+
+| Concurrency | Req/s before | Req/s after | p95 ms before | p95 ms after | Errors before | Errors after |
+|---|---|---|---|---|---|---|
+| 1 | 0.68 | 4.39 | 1643 | 230 | 0 | 0 |
+| 4 | 2.49 | 14.23 | 1763 | 298 | 0 | 0 |
+| 8 | 3.39 | 19.62 | 2930 | 675 | 2 | 0 |
+| 16 | 3.76 | 27.52 | 4570 | 608 | 2 | 0 |
+
+Batching cut model calls in both setups. With the local model, the single batched check took about as long as the five short checks it replaced, so total latency barely moved. The stub charges the same for every call, so its speedup is optimistic. Two of the four errors before the change were traced to a stemmer shared across threads. Each thread now has its own.
 
 ## How evaluation works
 
@@ -221,7 +266,7 @@ The handbook has only 7 chunks and 5 are retrieved, so its retrieval and citatio
 
 - **Correctness** averages token recall and two-way entailment from `cross-encoder/nli-deberta-v3-small`. A refused answerable question counts as wrong.
 - **Grounding** scores up to 10 sentences of each answer with `lytang/MiniCheck-RoBERTa-Large` and uses the weakest one.
-- **Citations** come from the same scorer. Each sentence with support of at least 0.5 cites its best chunk. Hit means one cited chunk is from the gold section or document, over answered questions. This is separate from the app's own citation check, which `--app-citations N` adds for N answers at up to 15 model calls each.
+- **Citations** come from the same scorer. Each sentence with support of at least 0.5 cites its best chunk. Hit means one cited chunk is from the gold section or document, over answered questions. This is separate from the app's own citation check, which `--app-citations N` adds for N answers at one model call each.
 - **Refusals** are detected with a pattern match. Latency covers the gate, retrieval and generation.
 
 `python eval/validate_scorers.py --save-config` picked the scorers and thresholds on 100 items per dataset and tested them on 100 held-out items, each half positive. On those public human labels, correctness agreed 88% of the time on EVOUNA-NQ (kappa 0.76) and 83% on MOCHA (kappa 0.66). Grounding agreed 79% on RAGTruth QA (kappa 0.58). Citation attribution and refusal detection were not validated, and none of these datasets covers technical support. Details are in [`scorer_validation_20270102_031624.md`](eval/results/scorer_validation_20270102_031624.md).

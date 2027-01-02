@@ -3,10 +3,19 @@ from langchain_core.documents import Document
 from typing import List, Optional
 import hashlib
 import re
+import threading
 import numpy as np
 import snowballstemmer
 
-_stemmer = snowballstemmer.stemmer("english")
+# Snowball stemmers keep mutable state, so each thread gets its own.
+_local = threading.local()
+
+
+def _stemmer():
+    if not hasattr(_local, "stemmer"):
+        _local.stemmer = snowballstemmer.stemmer("english")
+    return _local.stemmer
+
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 # Hyphen, underscore, dot, or slash joining two alphanumeric runs: ETCH-07,
 # MQRC_NOT_AUTHORIZED, CVE-2017-3156, 4.1.1.1, managesdk.sh.
@@ -28,7 +37,7 @@ def tokenize(text: str, keep_whole_ids: Optional[bool] = None) -> List[str]:
     if keep_whole_ids is None:
         keep_whole_ids = KEEP_WHOLE_IDS
     lowered = text.lower()
-    tokens = _stemmer.stemWords(_TOKEN_RE.findall(lowered))
+    tokens = _stemmer().stemWords(_TOKEN_RE.findall(lowered))
     if keep_whole_ids:
         tokens.extend(_ID_RE.findall(lowered))
     return tokens
@@ -92,7 +101,7 @@ def _digest(*parts) -> str:
 def assign_chunk_ids(chunks: List[Document]) -> List[Document]:
     """
     Give each chunk a stable id from its position and text.
-    The source path is left out because uploads are read from temp files.
+    The source path is left out so ids do not depend on where a file came from.
     """
     for i, chunk in enumerate(chunks):
         chunk.metadata["chunk_id"] = _digest(i, chunk.metadata.get("page"), chunk.page_content)

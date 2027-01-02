@@ -11,7 +11,7 @@ from langchain_core.language_models.fake_chat_models import FakeListChatModel
 from streamlit.testing.v1 import AppTest
 
 import api.main as api
-from src import citation_verifier, rag_chain, vectorstore
+from src import citation_verifier, ingest, pipeline, rag_chain, vectorstore
 from src.hybrid_retriever import build_bm25_index, hybrid_search, reciprocal_rank_fusion
 from src.ingest import load_and_split_pdf
 
@@ -35,10 +35,9 @@ def local_index(monkeypatch, tmp_path):
     monkeypatch.setattr(vectorstore, "get_embedder", lambda: embedder)
     monkeypatch.setattr(vectorstore, "CHROMA_DIR", str(tmp_path / "uploads"), raising=False)
     monkeypatch.setattr(vectorstore, "KB_CHROMA_DIR", str(tmp_path / "kb"))
-    monkeypatch.setattr(rag_chain, "ChatGroq", lambda **_kw: FakeListChatModel(responses=[ANSWER] * 50))
+    monkeypatch.setattr(pipeline, "shared_chat_model", lambda *_a, **_kw: FakeListChatModel(responses=[ANSWER] * 50))
     monkeypatch.setattr("src.confidence.score_retrieval_confidence", lambda _vs, _q: 0.9)
-    monkeypatch.setattr(api, "score_retrieval_confidence", lambda _vs, _q: 0.9)
-    monkeypatch.setattr(citation_verifier, "get_llm", lambda: _Judge("NO"))
+    monkeypatch.setattr(citation_verifier, "get_llm", lambda: _Judge('{"1": []}'))
     rag_chain.store.clear()
     api._sessions.clear()
     yield embedder
@@ -61,11 +60,10 @@ class _Judge:
         self.needle = needle
         self.prompts = []
 
-    def invoke(self, prompt):
+    def invoke(self, prompt, **_kw):
         self.prompts.append(prompt)
         if self.needle is not None:
-            passage = prompt.split("Source passage:")[1]
-            content = "YES" if self.needle in passage else "NO"
+            content = '{"1": [1]}' if self.needle in prompt.split("Claims:")[0] else '{"1": []}'
         else:
             content = self.reply
         return type("Reply", (), {"content": content})()
@@ -88,7 +86,7 @@ def test_each_upload_gets_its_own_index(local_index):
 
 
 def _ingest(client, monkeypatch, owner, name="notes.pdf"):
-    monkeypatch.setattr(api, "load_and_split_pdf", lambda _path: _chunks(owner))
+    monkeypatch.setattr(ingest, "load_and_split_pdf", lambda _path: _chunks(owner))
     response = client.post("/v1/ingest", files={"file": (name, b"%PDF-1.4", "application/pdf")})
     assert response.status_code == 200
     return response.json()["session_id"]
@@ -216,7 +214,7 @@ def test_app_shows_unverified_sources_when_none_verified(local_index):
 
 def test_judge_error_leaves_source_unverified(monkeypatch):
     class Broken:
-        def invoke(self, _prompt):
+        def invoke(self, _prompt, **_kw):
             raise RuntimeError("judge down")
 
     monkeypatch.setattr(citation_verifier, "get_llm", lambda: Broken())
@@ -245,7 +243,7 @@ def test_empty_answer_leaves_source_unverified():
 
 
 def test_short_answer_is_checked_by_the_judge(monkeypatch):
-    judge = _Judge("NO")
+    judge = _Judge('{"1": []}')
     monkeypatch.setattr(citation_verifier, "get_llm", lambda: judge)
     doc = Document(page_content="Annual leave is 20 days.")
 

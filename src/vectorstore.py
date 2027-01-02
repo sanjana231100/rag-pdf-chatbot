@@ -2,6 +2,7 @@ from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 import tempfile
 import os
+import threading
 import uuid
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -35,16 +36,24 @@ def resolve_persist_dir(env_var, folder_name):
 KB_CHROMA_DIR = resolve_persist_dir("KB_CHROMA_DIR", "chroma_kb")
 
 
+_embedder = None
+_embedder_lock = threading.Lock()
+
+
 def get_embedder():
     """
-    Load the HuggingFace embedding model.
-    First run downloads ~80MB model to local cache — happens once only.
+    Load the HuggingFace embedding model once per process.
+    First run downloads ~80MB model to local cache.
     """
-    return HuggingFaceEmbeddings(
-        model_name=EMBEDDING_MODEL,
-        model_kwargs={"device": "cpu"},
-        encode_kwargs={"normalize_embeddings": True}
-    )
+    global _embedder
+    with _embedder_lock:
+        if _embedder is None:
+            _embedder = HuggingFaceEmbeddings(
+                model_name=EMBEDDING_MODEL,
+                model_kwargs={"device": "cpu"},
+                encode_kwargs={"normalize_embeddings": True}
+            )
+        return _embedder
 
 
 def build_vectorstore(chunks):

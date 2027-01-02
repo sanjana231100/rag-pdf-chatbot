@@ -1,25 +1,22 @@
-from langchain_groq import ChatGroq
 from langchain_core.documents import Document
 from typing import List, Dict
 from dotenv import load_dotenv
+import json
 import os
 import re
 
-from src.llm import backend_name, get_chat_model
+from src.llm import is_timeout, shared_chat_model
 
 load_dotenv()
 
 LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 
 
+MAX_CLAIMS = 10
+
+
 def get_llm():
-    if backend_name() == "local":
-        return get_chat_model("local", max_tokens=8)
-    return ChatGroq(
-        model=LLM_MODEL,
-        temperature=0,
-        api_key=os.getenv("GROQ_API_KEY")
-    )
+    return shared_chat_model(LLM_MODEL, max_tokens=200)
 
 
 def verify_citation(
@@ -68,79 +65,119 @@ def extract_claims(answer: str) -> List[str]:
     return claims
 
 
+def answer_claims(answer: str) -> List[str]:
+    """
+    Split an answer into claims for the batched check. Short sentences and
+    list items are kept. A fragment of one word joins the claim before it.
+    """
+    claims = []
+    for line in answer.strip().splitlines():
+        line = re.sub(r"^\s*(?:[-*•]+|#+|\d+[.)])\s+", "", line).strip()
+        for part in re.split(r'(?<=[.!?])\s+', line):
+            part = part.strip()
+            if not re.search(r"\w", part):
+                continue
+            if len(part.split()) < 2 and claims:
+                claims[-1] = f"{claims[-1]} {part}"
+            else:
+                claims.append(part)
+    if len(claims) > 1 and len(claims[0].split()) < 2:
+        claims[:2] = [f"{claims[0]} {claims[1]}"]
+    return claims
+
+
+BATCH_PROMPT = """You check whether source passages support claims.
+
+Sources:
+{sources}
+
+Claims:
+{claims}
+
+For each claim, list the numbers of the sources that directly support it. Use an empty list when none does.
+Reply with only a JSON object that maps each claim number to a list of source numbers. The keys must be exactly: {keys}."""
+
+
+def _parse_support(text, n_claims, n_sources):
+    """Return {claim index: set of source indexes}. A malformed reply raises.
+    Numbers that match no claim or source are ignored."""
+    match = re.search(r"\{.*\}", text or "", re.DOTALL)
+    if not match:
+        raise ValueError("no JSON in citation reply")
+    data = json.loads(match.group())
+    if not isinstance(data, dict):
+        raise ValueError("citation reply is not an object")
+    support = {}
+    for key, value in data.items():
+        claim = int(key)
+        if isinstance(value, list):
+            value = [int(s) if isinstance(s, str) and s.isdigit() else s for s in value]
+        if not isinstance(value, list) or any(type(s) is not int for s in value):
+            raise ValueError("unexpected source list in citation reply")
+        if 1 <= claim <= n_claims:
+            support[claim - 1] = {s - 1 for s in value if 1 <= s <= n_sources}
+    if not support:
+        raise ValueError("citation reply covers no claims")
+    return support
+
+
 def verify_sources(
     answer: str,
     source_documents: List[Document],
-    max_claims: int = 3,
-    llm=None
+    max_claims: int = MAX_CLAIMS,
+    llm=None,
+    timeout=None
 ) -> Dict:
     """
-    Verify which source documents actually support the answer.
+    Check in one model call which source documents support which claims.
 
-    For each source document, checks if it supports at least one
-    claim in the answer. The judge sees the full chunk. A source counts as
-    verified only after a clear YES, so errors leave it unverified.
-
-    Args:
-        answer           : the LLM's answer string
-        source_documents : list of Document objects from the RAG chain
-        max_claims       : max number of claims to verify (to limit API calls)
+    The judge sees every chunk in full. A source is verified when it supports
+    at least one claim. Errors and malformed replies leave every source
+    unverified.
 
     Returns:
         dict with:
-            "verified_sources"   : list of Documents that are genuinely cited
-            "unverified_sources" : list of Documents that don't support the answer
-            "verification_rate"  : float — % of sources that are verified
+            "verified_sources"   : Documents that support at least one claim
+            "unverified_sources" : Documents that support none
+            "verification_rate"  : share of sources verified
+            "claims"             : [{"claim": str, "sources": [indexes into source_documents]}]
+            "unsupported_claims" : checked claims that no source supports
+            "unchecked_claims"   : number of claims beyond max_claims
+            "status"             : "ok", "error", "timeout" or "skipped"
     """
-    if not source_documents:
-        return {
-            "verified_sources": source_documents,
-            "unverified_sources": [],
-            "verification_rate": 1.0
-        }
+    result = {
+        "verified_sources": [],
+        "unverified_sources": list(source_documents),
+        "verification_rate": 0.0 if source_documents else 1.0,
+        "claims": [],
+        "unsupported_claims": [],
+        "unchecked_claims": 0,
+        "status": "skipped",
+    }
+    if not source_documents or not answer or not answer.strip():
+        return result
 
-    def none_verified():
-        return {
-            "verified_sources": [],
-            "unverified_sources": list(source_documents),
-            "verification_rate": 0.0
-        }
-
-    if not answer or not answer.strip():
-        return none_verified()
-
-    # Short answers such as "20 days." are checked whole.
-    claims = extract_claims(answer)[:max_claims] or [answer.strip()]
-
+    claims = answer_claims(answer) or [answer.strip()]
+    result["unchecked_claims"] = max(0, len(claims) - max_claims)
+    claims = claims[:max_claims]
+    prompt = BATCH_PROMPT.format(
+        sources="\n\n".join(f"[{i}] {d.page_content}" for i, d in enumerate(source_documents, 1)),
+        claims="\n".join(f"{i}. {c}" for i, c in enumerate(claims, 1)),
+        keys=", ".join(f'"{i}"' for i in range(1, len(claims) + 1)),
+    )
     try:
         llm = llm or get_llm()
-    except Exception:
-        return none_verified()
+        response = llm.invoke(prompt) if timeout is None else llm.invoke(prompt, timeout=timeout)
+        support = _parse_support(response.content, len(claims), len(source_documents))
+    except Exception as e:
+        result["status"] = "timeout" if is_timeout(e) else "error"
+        return result
 
-    verified = []
-    unverified = []
-
-    for doc in source_documents:
-        is_supported = False
-        for claim in claims:
-            try:
-                if verify_citation(claim, doc.page_content, llm):
-                    is_supported = True
-                    break
-            except Exception:
-                # Stop here so an outage does not multiply failed calls.
-                break
-
-        if is_supported:
-            verified.append(doc)
-        else:
-            unverified.append(doc)
-
-    total = len(source_documents)
-    verification_rate = len(verified) / total if total > 0 else 1.0
-
-    return {
-        "verified_sources": verified,
-        "unverified_sources": unverified,
-        "verification_rate": round(verification_rate, 2)
-    }
+    cited = set().union(*support.values()) if support else set()
+    result["verified_sources"] = [d for i, d in enumerate(source_documents) if i in cited]
+    result["unverified_sources"] = [d for i, d in enumerate(source_documents) if i not in cited]
+    result["verification_rate"] = round(len(cited) / len(source_documents), 2)
+    result["claims"] = [{"claim": c, "sources": sorted(support.get(i, ()))} for i, c in enumerate(claims)]
+    result["unsupported_claims"] = [c["claim"] for c in result["claims"] if not c["sources"]]
+    result["status"] = "ok"
+    return result

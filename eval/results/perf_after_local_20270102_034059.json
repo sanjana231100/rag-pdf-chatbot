@@ -1,0 +1,184 @@
+{
+ "label": "after",
+ "command": "python eval/perf_benchmark.py --model local --questions 10 --levels \"\" --label after",
+ "git_sha": "1169b7ca20eb1b7783fc4ac57568b6273832fb64",
+ "model": "Qwen2.5-1.5B-Instruct (Q4_K_M) on CPU through llama.cpp, one call at a time",
+ "cpu": "Intel(R) Xeon(R) Processor",
+ "logical_cpus": 4,
+ "stages": {
+  "setup": {
+   "n": 10,
+   "p50": 10.7,
+   "p95": 11.5,
+   "mean": 11.1
+  },
+  "gate": {
+   "n": 10,
+   "p50": 9.9,
+   "p95": 12.7,
+   "mean": 10.7
+  },
+  "retrieval": {
+   "n": 10,
+   "p50": 7.7,
+   "p95": 10.3,
+   "mean": 8.3
+  },
+  "generation": {
+   "n": 10,
+   "p50": 5231.3,
+   "p95": 5570.9,
+   "mean": 5045.6
+  },
+  "citations": {
+   "n": 10,
+   "p50": 5524.1,
+   "p95": 6270.8,
+   "mean": 5574.3
+  },
+  "total": {
+   "n": 10,
+   "p50": 10615.8,
+   "p95": 11857.4,
+   "mean": 10649.9
+  }
+ },
+ "model_calls": {
+  "mean": 2.0,
+  "min": 2,
+  "max": 2
+ },
+ "load": [],
+ "items": [
+  {
+   "gate": 13.0,
+   "retrieval": 11.5,
+   "generation": 5751.3,
+   "citations": 6270.8,
+   "total": 12059.9,
+   "setup": 13.4,
+   "question": "How many days of paid annual leave are full-time employees entitled to?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 5,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 9.9,
+   "retrieval": 7.6,
+   "generation": 4897.3,
+   "citations": 5375.4,
+   "total": 10301.6,
+   "setup": 11.5,
+   "question": "How many sick leave days are provided per year?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 9.5,
+   "retrieval": 7.3,
+   "generation": 5319.4,
+   "citations": 5524.1,
+   "total": 10871.7,
+   "setup": 11.3,
+   "question": "What is the standard working week in hours?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 9.7,
+   "retrieval": 6.8,
+   "generation": 4504.8,
+   "citations": 5721.2,
+   "total": 10253.7,
+   "setup": 11.2,
+   "question": "When are annual salary reviews conducted?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 5,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 12.7,
+   "retrieval": 8.6,
+   "generation": 5570.9,
+   "citations": 5598.6,
+   "total": 11201.2,
+   "setup": 10.3,
+   "question": "During what period are new employees not permitted to work remotely?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 11.6,
+   "retrieval": 7.8,
+   "generation": 4422.5,
+   "citations": 5134.3,
+   "total": 9586.6,
+   "setup": 10.5,
+   "question": "What is the annual wellness reimbursement amount?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 1,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 9.5,
+   "retrieval": 10.3,
+   "generation": 5332.3,
+   "citations": 6494.1,
+   "total": 11857.4,
+   "setup": 11.1,
+   "question": "What notice period is required for employees who want to resign?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 11.4,
+   "retrieval": 7.1,
+   "generation": 4038.2,
+   "citations": 4396.4,
+   "total": 8463.3,
+   "setup": 10.2,
+   "question": "Is dental coverage included in the medical plan?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 1,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 9.5,
+   "retrieval": 7.7,
+   "generation": 5231.3,
+   "citations": 5357.0,
+   "total": 10615.8,
+   "setup": 10.4,
+   "question": "Within how many days must conflicts of interest be declared to HR?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 0,
+   "citation_status": "ok"
+  },
+  {
+   "gate": 10.5,
+   "retrieval": 8.5,
+   "generation": 5387.8,
+   "citations": 5870.7,
+   "total": 11288.2,
+   "setup": 10.7,
+   "question": "I want to take 15 days of leave this year and carry the rest. How many days can I carry forward?",
+   "model_calls": 2,
+   "fallback": false,
+   "verified": 2,
+   "citation_status": "ok"
+  }
+ ]
+}

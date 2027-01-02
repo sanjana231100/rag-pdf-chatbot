@@ -1,4 +1,3 @@
-from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_core.chat_history import BaseChatMessageHistory
@@ -9,7 +8,7 @@ from langchain_core.retrievers import BaseRetriever
 from langchain_core.documents import Document
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from src.hybrid_retriever import hybrid_search, build_bm25_index
-from src.llm import backend_name, get_chat_model
+from src.llm import shared_chat_model
 from src.reranker import rerank, reranker_enabled
 from dotenv import load_dotenv
 from typing import List
@@ -87,6 +86,15 @@ Context:
 ])
 
 
+REWRITE_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", "Given the chat history and the latest user question, "
+               "reformulate the question to be standalone and clear. "
+               "Do NOT answer it, just reformulate if needed."),
+    MessagesPlaceholder("chat_history"),
+    ("human", "{input}"),
+])
+
+
 def answer_from_context(llm, question, docs):
     """Answer with the app's prompt over a fixed list of chunks."""
     chain = create_stuff_documents_chain(llm, ANSWER_PROMPT)
@@ -107,14 +115,8 @@ def build_rag_chain(vectorstore, chunks, llm=None, retriever=None):
         a RunnableWithMessageHistory chain ready to answer questions
     """
 
-    if llm is None and backend_name() == "local":
-        llm = get_chat_model("local")
-    elif llm is None:
-        llm = ChatGroq(
-            model=LLM_MODEL,
-            temperature=0,
-            api_key=os.getenv("GROQ_API_KEY")
-        )
+    if llm is None:
+        llm = shared_chat_model(LLM_MODEL)
 
     if retriever is None:
         retriever = HybridRetriever(
@@ -124,16 +126,8 @@ def build_rag_chain(vectorstore, chunks, llm=None, retriever=None):
             top_n=20
         )
 
-    contextualize_prompt = ChatPromptTemplate.from_messages([
-        ("system", "Given the chat history and the latest user question, "
-                   "reformulate the question to be standalone and clear. "
-                   "Do NOT answer it, just reformulate if needed."),
-        MessagesPlaceholder("chat_history"),
-        ("human", "{input}"),
-    ])
-
     history_aware_retriever = create_history_aware_retriever(
-        llm, retriever, contextualize_prompt
+        llm, retriever, REWRITE_PROMPT
     )
 
     question_answer_chain = create_stuff_documents_chain(llm, ANSWER_PROMPT)

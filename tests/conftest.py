@@ -13,6 +13,7 @@ os.environ["TRANSFORMERS_OFFLINE"] = "1"
 os.environ["HF_DATASETS_OFFLINE"] = "1"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 os.environ.setdefault("GROQ_API_KEY", "test-key-not-used")
+os.environ["LLM_BACKEND"] = "groq"
 
 import pytest
 
@@ -33,3 +34,14 @@ class _BlockedSocket(socket.socket):
 def block_network(monkeypatch):
     monkeypatch.setattr(socket, "socket", _BlockedSocket)
     monkeypatch.setattr(socket, "create_connection", _refuse_network)
+
+
+@pytest.fixture(autouse=True)
+def fresh_pipeline_state():
+    from src import pipeline
+
+    pipeline.sessions.clear()
+    pipeline.reset_knowledge_base()
+    yield
+    pipeline.sessions.clear()
+    pipeline.reset_knowledge_base()
