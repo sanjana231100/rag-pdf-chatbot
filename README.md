@@ -21,6 +21,8 @@ A second retrieval run on TechQA-RAG-Eval (610 answerable queries, 5,000-documen
 
 Each upload now gets its own in-memory index and a random session ID, citation checks fail closed, and fusion matches chunks by a stable ID. With that ID, table-aware MRR@10 on the table QA set went from 0.739 to 0.757 ([`table_qa_20270102_020533`](eval/results/table_qa_20270102_020533.md)). See [Sessions and correctness](#sessions-and-correctness).
 
+With a small local model, Qwen2.5-1.5B-Instruct (Q4_K_M), the pipeline answered 35/43 handbook questions correctly and 6/30 on a TechQA sample. See [End-to-end answers](#end-to-end-answers) for the commands and intervals.
+
 ## Live demo
 
 [huggingface.co/spaces/sanjana231100/rag-pdf-chatbot](https://huggingface.co/spaces/sanjana231100/rag-pdf-chatbot)
@@ -181,16 +183,59 @@ Paired bootstrap, 95% CI, from [`eval/results/techqa_benchmark_20261230_030400.m
 - Whole identifier tokens vs hybrid nDCG@10 is +0.002 [-0.004, +0.008]. The interval includes zero.
 - The cross-encoder on top of hybrid raised nDCG@10 by +0.026 [+0.004, +0.049] and MRR@10 by +0.040 [+0.012, +0.068]. Both intervals exclude zero. Recall@5 changed by -0.018 [-0.048, +0.008]. p50 latency went from 236 ms to 1612 ms.
 
-`eval/golden_qa.json` has 50 questions: 25 straightforward, 10 multi-hop, 7 with no answer in the document, 5 ambiguous, and 3 misconception items (a false premise). `eval/run_eval.py` can score answer correctness on answerable questions, refusals, the share of claims supported by the retrieved chunks, and pipeline latency. It checkpoints after every question and resumes after a Groq rate limit. The end-to-end 50-question eval has not been run yet.
-
-```bash
-python eval/run_eval.py
-```
+`eval/golden_qa.json` has 50 questions: 25 straightforward, 10 multi-hop, 7 with no answer in the document, 5 ambiguous, and 3 misconception items (a false premise). Results are under [End-to-end answers](#end-to-end-answers).
 
 `eval/threshold_sweep.py` sweeps the confidence fallback without Groq tokens. The golden set has only 7 no-answer questions, too few for a tuning split and a held-out split, so [`eval/oos_questions.json`](eval/oos_questions.json) adds 24 labeled out-of-scope questions. The threshold is chosen on the tune split. Held-out numbers are the ones to quote. Results are in [`eval/results/threshold_sweep_20261230_015151.md`](eval/results/threshold_sweep_20261230_015151.md).
 
 On the held-out split, threshold 0.13 refused 12/16 no-answer or out-of-scope questions and 0/22 answerable questions (balanced accuracy 0.875). Threshold 0.20 refused 14/16 and 4/22 (balanced accuracy 0.847). The default in `src/confidence.py` is now 0.13.
 
+### End-to-end answers
+
+`eval/e2e_eval.py`, started through `eval/run_eval.py`, runs each question through the gate, hybrid retrieval and the app prompt. The results below use a small local model, **Qwen2.5-1.5B-Instruct (Q4_K_M)**, on 4 CPU cores. They do not describe the default `openai/gpt-oss-120b`.
+
+```bash
+python eval/run_eval.py --backend local --dataset golden
+python eval/run_eval.py --backend local --dataset techqa
+```
+
+The answers were generated before the refusal and correctness scorers were tightened, then rescored with `python eval/run_eval.py --rescore RUN_DIR`.
+
+| Qwen2.5-1.5B-Instruct (Q4_K_M) | Golden, hybrid | TechQA, hybrid | TechQA, oracle context |
+|---|---|---|---|
+| Correct | 35/43 [0.67, 0.90] | 6/30 [0.10, 0.37] | 10/30 [0.19, 0.51] |
+| Grounded | 37/43 [0.73, 0.93] | 9/26 [0.19, 0.54] | 9/21 [0.24, 0.63] |
+| Citation hit | 35/42 [0.69, 0.92] | 7/17 [0.22, 0.64] | n/a |
+| Citation precision | 35/36 [0.92, 1.00] | 9/13 [0.36, 1.00] | n/a |
+| Gold source retrieved | 43/43 [0.92, 1.00] | 27/30 [0.74, 0.97] | 30/30 [0.89, 1.00] |
+| Refusal recall | 6/7 [0.49, 0.97] | 11/20 [0.34, 0.74] | n/a |
+| Refusal precision | 6/7 [0.49, 0.97] | 11/24 [0.28, 0.65] | n/a |
+| False refusals | 1/43 [0.00, 0.12] | 13/30 [0.27, 0.61] | 9/30 [0.17, 0.48] |
+| Refusals from the gate alone | 1/7 [0.03, 0.51] | 0/20 [0.00, 0.16] | n/a |
+| Latency p50 / p95 | 4.67 s / 6.28 s | 6.55 s / 17.06 s | 5.77 s / 9.50 s |
+
+Brackets are 95% intervals. Per-question results and latencies are in the [golden run](eval/results/e2e/local_qwen2.5-1.5b-instruct-q4-k-m/golden_20270102_025033/report.md) and the [TechQA run](eval/results/e2e/local_qwen2.5-1.5b-instruct-q4-k-m/techqa_20270102_025524/report.md).
+
+The handbook has only 7 chunks and 5 are retrieved, so its retrieval and citation numbers are easy. TechQA uses a seeded sample of 30 answerable and 20 unanswerable questions over 300 documents. The local model does poorly there. Giving it up to 5 chunks from the gold document (oracle) raised correctness by 0.133 [+0.033, +0.267], and most answers were still wrong or refused. The 0.13 gate, tuned on the handbook, stopped none of the 20 unanswerable TechQA questions.
+
+- **Correctness** averages token recall and two-way entailment from `cross-encoder/nli-deberta-v3-small`. A refused answerable question counts as wrong.
+- **Grounding** scores up to 10 sentences of each answer with `lytang/MiniCheck-RoBERTa-Large` and uses the weakest one.
+- **Citations** come from the same scorer. Each sentence with support of at least 0.5 cites its best chunk. Hit means one cited chunk is from the gold section or document, over answered questions. This is separate from the app's own citation check, which `--app-citations N` adds for N answers at up to 15 model calls each.
+- **Refusals** are detected with a pattern match. Latency covers the gate, retrieval and generation.
+
+`python eval/validate_scorers.py --save-config` picked the scorers and thresholds on 100 items per dataset and tested them on 100 held-out items, each half positive. On those public human labels, correctness agreed 88% of the time on EVOUNA-NQ (kappa 0.76) and 83% on MOCHA (kappa 0.66). Grounding agreed 79% on RAGTruth QA (kappa 0.58). Citation attribution and refusal detection were not validated, and none of these datasets covers technical support. Details are in [`scorer_validation_20270102_031624.md`](eval/results/scorer_validation_20270102_031624.md).
+
+To run the same eval on Groq with `GROQ_API_KEY` in `.env`:
+
+```bash
+python eval/run_eval.py --backend groq --dataset golden   # at most 50 model calls
+python eval/run_eval.py --backend groq --dataset techqa   # at most 80 model calls
+```
+
+Scoring stays local, so each question and config costs one call, or none when the gate stops it. The local runs made 49 and 80. Requests are paced at 10 per minute and 8,000 tokens per minute (`--rpm` and `--tpm` change this), short 429s are retried, and waits are left out of latency. Both runs together exceed the free plan's 100 requests per day. When a daily limit hits, the run stops, and the same command resumes it later. `--backend` overrides `LLM_BACKEND`, `--dry-run` prints the call count, and `--fresh` starts over. Each model gets its own folder under `eval/results/e2e/`.
+
+The local backend needs `pip install -r requirements-local.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu`. `LLM_BACKEND=local` also switches the app to it.
+
+CI runs `python eval/regression_gate.py`, which scores BM25 and hybrid retrieval on 150 SciFact queries without a generator. It fails when a metric drops more than 0.02 below `eval/gate_baseline.json` and the paired interval is below zero. The older Groq-judged eval still runs with `python eval/run_eval.py`.
 
 ### Tables: table-aware ingestion
 
@@ -241,4 +286,4 @@ The cross-encoder on top of hybrid changed SciFact nDCG@10 by +0.000 (interval [
 
 The held-out threshold split is small (38 questions). 0.13 reduced false refusals and balanced accuracy rose, while correct refusals fell from 14/16 to 12/16.
 
-Next, run `eval/run_eval.py` before quoting answer quality.
+The answer-quality results come from a 1.5B local model and small samples, and the automatic scorers make mistakes. Next, run the same eval on `openai/gpt-oss-120b`.
