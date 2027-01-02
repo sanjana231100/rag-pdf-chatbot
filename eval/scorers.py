@@ -21,13 +21,14 @@ MINICHECK_REVISION = "74c8919647e61ed0f71bc177d94f10930f090068"
 CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scorer_config.json")
 
 REFUSAL_RE = re.compile(
-    r"(could ?n[o']t|can ?not|can't|unable to|did ?n[o']t|do ?n[o']t) (find|locate)"
+    r"\b(i|we) (could ?n[o']t|can ?not|can't|was unable to|am unable to|'m unable to|did ?n[o']t) (find|locate)"
+    r"|^\W*(unable to|could ?n[o']t|can ?not|can't) (find|locate|answer)"
+    r"|(could ?n[o']t|can ?not|can't|unable to) (find|locate) (that |this |the |any )?(relevant |specific )?"
+    r"(information|answer|details)"
+    r"|(unable to|can ?not|can't) (answer|provide an answer)"
     r"|(not|isn't|aren't) (mentioned|provided|specified|available|found|included|stated|covered|present) "
     r"(in|within) (the|this|your) (given |provided )?(document|context|handbook|text|passage)"
-    r"|(document|context|handbook|text|passage)s? (does not|doesn't|do not|don't) "
-    r"(mention|provide|contain|specify|include|say|state|cover|have)"
-    r"|(unable to|can ?not|can't) (answer|provide an answer|determine)"
-    r"|(passages?|documents?|context|text) (provided |given )?(does not|doesn't|do not|don't) "
+    r"|(passages?|documents?|context|handbook|text) (provided |given )?(does not|doesn't|do not|don't) "
     r"(mention|provide|contain|specify|include|say|state|cover|have)"
     r"|no (relevant )?information (about|on|regarding|is|was|provided|available|in)",
     re.IGNORECASE,
@@ -105,9 +106,12 @@ def support_prob(pairs):
 
 
 def correctness_scores(question, reference, candidate):
+    """The question is left out of the NLI input. With a long question on both
+    sides, an answer that only repeats it can look entailed."""
     _, recall, f1 = token_overlap(candidate, reference)
-    q = _flat(question)
-    nli = entailment([(f"{q} {_flat(candidate)}", f"{q} {_flat(reference)}")])[0]
+    ref, cand = _flat(reference), _flat(candidate)
+    forward, backward = entailment([(cand, ref), (ref, cand)])
+    nli = (forward + backward) / 2
     return {"token_recall": recall, "token_f1": f1, "nli": nli, "nli_recall_mix": (nli + recall) / 2}
 
 

@@ -402,7 +402,7 @@ def main():
 
 if __name__ == "__main__":
     flags = {a.split("=")[0] for a in sys.argv[1:]}
-    e2e_flags = {"--backend", "--dataset", "--model", "--configs", "--resume", "--dry-run"}
+    e2e_flags = {"--backend", "--dataset", "--model", "--configs", "--resume", "--rescore", "--dry-run"}
     e2e_report = "--report" in flags and any(
         os.path.exists(os.path.join(a.split("=")[-1], "items.jsonl")) for a in sys.argv[1:])
     if flags & e2e_flags or e2e_report:

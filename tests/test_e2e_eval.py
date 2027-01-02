@@ -82,7 +82,9 @@ def test_token_overlap_keeps_decimals():
 def test_refusals_and_claims():
     assert scorers.is_refusal("I could not find that information in the document.")
     assert scorers.is_refusal("I couldn’t find that.")
+    assert scorers.is_refusal("Unable to answer based on given passages.")
     assert not scorers.is_refusal("Employees get 20 days of leave.")
+    assert not scorers.is_refusal("The installer is unable to find the required class.")
     claims = scorers.split_claims("Steps:\n1. Open the settings page.\n- Restart the server now.")
     assert claims == ["Open the settings page.", "Restart the server now."]
 
@@ -237,6 +239,9 @@ def test_local_run_and_report(monkeypatch, corpus):
     assert r["usage"]["complete"] and r["usage"]["model_calls"] == 9
     with open(f"{run_dir}/report.md") as f:
         assert llm.LOCAL_MODEL in f.read()
+    calls = len(fake.calls)
+    assert e2e_eval.main(["--rescore", run_dir]) == 0
+    assert len(fake.calls) == calls and e2e_eval.load_rows(run_dir) == rows
 
 
 def test_groq_run_makes_one_call_per_item(groq, corpus):

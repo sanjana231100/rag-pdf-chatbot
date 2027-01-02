@@ -123,53 +123,61 @@ def _citations(flags, is_gold):
     return {"cited": sum(flags), "cited_gold": sum(1 for f, g in zip(flags, is_gold) if f and g)}
 
 
+def score_row(row):
+    """Fill in refusal, correctness, grounding and citation fields from the
+    saved answer and context."""
+    answer, fallback = row["answer"], row["fallback"]
+    texts = [c["text"] for c in row["context"]]
+    is_gold = [row["gold"] in c["source"] for c in row["context"]]
+    refused = fallback or scorers.is_refusal(answer)
+    row.pop("claims", None)
+    row.update(refused=refused, correct=None, correctness=None, grounding=None, grounded=None, citations=None)
+
+    if row["answerable"]:
+        if refused:
+            row["correct"] = False
+            row["correctness"] = {"token_f1": 0.0, "token_recall": 0.0}
+        else:
+            scores = scorers.correctness_scores(row["question"], row["reference"], answer)
+            row["correctness"] = {k: round(v, 4) for k, v in scores.items()}
+            row["correct"] = scorers.is_correct(scores)
+
+    if not refused and texts:
+        attributed = scorers.attribute(answer, texts)
+        row["claims"] = [{"claim": c, "support": round(s, 4), "chunk": j} for c, s, j in attributed]
+        row["grounding"] = round(scorers.grounding_score(attributed), 4)
+        row["grounded"] = scorers.is_grounded(row["grounding"])
+        if row["config"] != "oracle" and row["answerable"]:
+            cited = set(scorers.cited_chunks(attributed))
+            row["citations"] = _citations([j in cited for j in range(len(texts))], is_gold)
+    return row
+
+
 def evaluate(item, config, env):
     pacer = env["pacer"]
     pacer.reset_item()
     waited = pacer.waited
     answer, docs, confidence, fallback, answer_ms = generate(item, config, env)
-    is_gold = [item["gold"] in env["covered"].get(chunk_key(d), ()) for d in docs] if item["answerable"] else []
-    refused = fallback or scorers.is_refusal(answer)
-    row = {
+    context = [{"source": sorted(env["covered"].get(chunk_key(d), ())), "text": d.page_content} for d in docs]
+    is_gold = [item["gold"] in c["source"] for c in context]
+    row = score_row({
         **item, "config": config, "backend": env["backend"], "model": env["model"], "answer": answer,
-        "confidence": confidence, "fallback": fallback, "refused": refused,
+        "confidence": confidence, "fallback": fallback,
         "output_tokens": pacer.output_tokens, "truncated": pacer.truncated,
-        "answer_ms": round(answer_ms, 1), "app_citation_ms": None,
-        "context": [{"source": sorted(env["covered"].get(chunk_key(d), ())), "text": d.page_content} for d in docs],
-        "retrieved_gold": any(is_gold) if item["answerable"] else None,
-        "correct": None, "correctness": None, "grounding": None, "grounded": None,
-        "citations": None, "app_citations": None,
-    }
+        "answer_ms": round(answer_ms, 1), "app_citation_ms": None, "context": context,
+        "retrieved_gold": any(is_gold) if item["answerable"] else None, "app_citations": None,
+    })
 
-    if item["answerable"]:
-        if refused:
-            row["correct"] = False
-            row["correctness"] = {"token_f1": 0.0, "token_recall": 0.0}
-        else:
-            scores = scorers.correctness_scores(item["question"], item["reference"], answer)
-            row["correctness"] = {k: round(v, 4) for k, v in scores.items()}
-            row["correct"] = scorers.is_correct(scores)
-
-    if not refused and docs:
-        attributed = scorers.attribute(answer, [d.page_content for d in docs])
-        row["claims"] = [{"claim": c, "support": round(s, 4), "chunk": j} for c, s, j in attributed]
-        row["grounding"] = round(scorers.grounding_score(attributed), 4)
-        row["grounded"] = scorers.is_grounded(row["grounding"])
-
-        if config != "oracle" and item["answerable"]:
-            cited = set(scorers.cited_chunks(attributed))
-            row["citations"] = _citations([j in cited for j in range(len(docs))], is_gold)
-
-            if config == "hybrid" and env.get("app_citations_left", 0) > 0:
-                timer = Timer(pacer)
-                checked = verify_sources(answer, docs, llm=env["cite_llm"])
-                if pacer.error is not None:
-                    # verify_sources swallows errors, which would look like missing citations.
-                    raise pacer.error
-                row["app_citation_ms"] = round(timer.ms(), 1)
-                keys = {chunk_key(d) for d in checked["verified_sources"]}
-                row["app_citations"] = _citations([chunk_key(d) in keys for d in docs], is_gold)
-                env["app_citations_left"] -= 1
+    if row["citations"] and config == "hybrid" and env.get("app_citations_left", 0) > 0:
+        timer = Timer(pacer)
+        checked = verify_sources(answer, docs, llm=env["cite_llm"])
+        if pacer.error is not None:
+            # verify_sources swallows errors, which would look like missing citations.
+            raise pacer.error
+        row["app_citation_ms"] = round(timer.ms(), 1)
+        keys = {chunk_key(d) for d in checked["verified_sources"]}
+        row["app_citations"] = _citations([chunk_key(d) in keys for d in docs], is_gold)
+        env["app_citations_left"] -= 1
 
     row.update(model_calls=pacer.calls, input_tokens=pacer.input_tokens, total_output_tokens=pacer.output_tokens,
                retries=pacer.retries, waited_s=round(pacer.waited - waited, 2))
@@ -279,6 +287,7 @@ def render(report):
         f"Generator: **{meta['model']}** ({meta['backend']} backend). These numbers describe this model only.",
         "",
         f"- Command: `{meta['command']}`",
+        *([f"- Scores recomputed from the saved answers with `{meta['rescored']['command']}`"] if "rescored" in meta else []),
         f"- Items done: {usage['items']}/{meta['total_items']}" + ("" if usage["complete"] else " (incomplete run)"),
         f"- Questions: {meta['n_answerable']} answerable, {meta['n_unanswerable']} unanswerable",
         f"- Corpus: {meta['corpus']['corpus']}, {meta['corpus']['docs']} docs, {meta['corpus']['chunks']} chunks. "
@@ -383,6 +392,26 @@ def build_report(run_dir):
     return report
 
 
+def save_rows(run_dir, rows):
+    _write(os.path.join(run_dir, "items.jsonl"), "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+
+
+def rescore(run_dir):
+    """Recompute local scores for saved answers without calling the generator."""
+    meta = load_meta(run_dir)
+    rows = load_rows(run_dir)
+    for n, row in enumerate(rows, 1):
+        score_row(row)
+        print(f"[{n}/{len(rows)}] rescored", flush=True)
+    meta["scorers"] = scorers.describe()
+    meta["settings"]["scorers"] = scorers.load_config()
+    meta["rescored"] = {"command": f"python eval/run_eval.py --rescore {run_dir.rstrip('/')}",
+                        "at": datetime.now().isoformat(timespec="seconds"), "git_sha": git_sha()}
+    save_rows(run_dir, rows)
+    _write(os.path.join(run_dir, "meta.json"), json.dumps(meta, indent=2))
+    return build_report(run_dir)
+
+
 def model_dir(backend, model):
     slug = re.sub(r"[^a-z0-9.]+", "-", model.lower()).strip("-")
     return os.path.join(RESULTS_DIR, f"{backend}_{slug}")
@@ -432,6 +461,7 @@ def parse_args(argv):
     p.add_argument("--fresh", action="store_true", help="start a new run even if an unfinished one exists")
     p.add_argument("--resume", metavar="RUN_DIR", help="continue this run")
     p.add_argument("--report", metavar="RUN_DIR", help="rebuild the report for a run")
+    p.add_argument("--rescore", metavar="RUN_DIR", help="recompute scores for a run's saved answers")
     p.add_argument("--dry-run", action="store_true", help="print the maximum number of model calls and exit")
     args = p.parse_args(argv)
     if args.resume:
@@ -454,6 +484,9 @@ def main(argv=None):
 
     if args.report:
         build_report(args.report)
+        return 0
+    if args.rescore:
+        rescore(args.rescore)
         return 0
 
     try:
@@ -554,7 +587,7 @@ def main(argv=None):
         _write(os.path.join(run_dir, "meta.json"), json.dumps(meta, indent=2))
 
     path = os.path.join(run_dir, "items.jsonl")
-    _write(path, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    save_rows(run_dir, rows)
     status = 0
     with open(path, "a", encoding="utf-8") as out:
         for n, (item, config) in enumerate(todo, len(done) + 1):

@@ -1,13 +1,13 @@
 {
-  "source": "eval/results/scorer_validation_20270102_024759.json",
+  "source": "eval/results/scorer_validation_20270102_031624.json",
   "correctness": {
     "scorer": "nli_recall_mix",
-    "threshold": 0.2164,
+    "threshold": 0.2247,
     "model": "cross-encoder/nli-deberta-v3-small"
   },
   "grounding": {
     "scorer": "minicheck_min",
-    "threshold": 0.0188,
+    "threshold": 0.0677,
     "model": "lytang/MiniCheck-RoBERTa-Large",
     "claim_threshold": 0.5
   }
