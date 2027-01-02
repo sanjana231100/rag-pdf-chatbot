@@ -20,7 +20,7 @@ class FakeLlama:
     def create_chat_completion(self, messages, **kwargs):
         self.calls.append((messages, kwargs))
         text = messages[-1]["content"]
-        reply = "yes" if "Does the source passage" in text else self.reply
+        reply = '{"1": [1, 2, 3]}' if "Sources:" in text else self.reply
         return {"choices": [{"message": {"content": reply}, "finish_reason": "stop"}],
                 "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
 
@@ -184,7 +184,7 @@ class FakeGroq:
             if failure:
                 status, headers, message = failure
                 return httpx.Response(status, headers=headers, json={"error": {"message": message}})
-        text = "YES" if "Does the source passage" in body["messages"][-1]["content"] else ANSWER
+        text = '{"1": [1]}' if "Sources:" in body["messages"][-1]["content"] else ANSWER
         return httpx.Response(200, json={
             "id": "1", "object": "chat.completion", "created": 1, "model": body["model"],
             "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
@@ -229,14 +229,14 @@ def test_local_run_and_report(monkeypatch, corpus):
     rows = e2e_eval.load_rows(run_dir)
     assert len(rows) == 7
     assert rows[0]["output_tokens"] == 5 and rows[0]["citations"] == {"cited": 1, "cited_gold": 1}
-    assert rows[0]["app_citations"] == {"cited": 3, "cited_gold": 1} and rows[0]["model_calls"] == 4
+    assert rows[0]["app_citations"] == {"cited": 3, "cited_gold": 1} and rows[0]["model_calls"] == 2
     assert rows[2]["fallback"] and rows[2]["grounded"] is None and rows[2]["model_calls"] == 0
     assert rows[3]["app_citations"] is None
     r = report(run_dir)
     s = r["summary"]["hybrid"]
     assert s["refusal_recall"]["value"] == 1 and s["citation_hit"]["value"] == 1
     assert s["app_citation_precision"]["n"] == 3
-    assert r["usage"]["complete"] and r["usage"]["model_calls"] == 9
+    assert r["usage"]["complete"] and r["usage"]["model_calls"] == 7
     with open(f"{run_dir}/report.md") as f:
         assert llm.LOCAL_MODEL in f.read()
     calls = len(fake.calls)

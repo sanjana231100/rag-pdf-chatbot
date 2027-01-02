@@ -1,6 +1,7 @@
+import pytest
 from langchain_core.documents import Document
 
-from src.citation_verifier import extract_claims, verify_citation, verify_sources
+from src.citation_verifier import answer_claims, extract_claims, verify_citation, verify_sources
 
 
 class _Response:
@@ -42,71 +43,59 @@ def test_verify_citation_reads_yes_or_no():
     assert verify_citation("Employees get twenty days of leave.", "twenty days", _LLM("yes, the passage supports it")) is True
 
 
+def test_answer_claims_keeps_short_claims_and_list_items():
+    assert answer_claims("No. Leave is paid.\n- 20 days a year\n2. Carry over 10") == [
+        "No. Leave is paid.", "20 days a year", "Carry over 10"]
+    assert answer_claims("   ") == []
+
+
 def test_verify_sources_splits_supported_and_unsupported(monkeypatch):
-    answers = iter(["NO", "YES"])
-
-    class Scripted:
-        def invoke(self, prompt):
-            return _Response(next(answers))
-
-    monkeypatch.setattr("src.citation_verifier.get_llm", lambda: Scripted())
+    judge = _LLM('```json\n{"1": [2]}\n```')
+    monkeypatch.setattr("src.citation_verifier.get_llm", lambda: judge)
     supported = Document(page_content="Annual leave is 20 days.", metadata={"source": "a.pdf"})
     unsupported = Document(page_content="The cafeteria is on the third floor.", metadata={"source": "b.pdf"})
-    answer = "Employees receive twenty days of paid annual leave each year."
 
-    result = verify_sources(answer, [unsupported, supported], max_claims=3)
+    result = verify_sources("Employees receive twenty days of paid annual leave each year.", [unsupported, supported])
 
     assert result["verified_sources"] == [supported]
     assert result["unverified_sources"] == [unsupported]
     assert result["verification_rate"] == 0.5
+    assert result["status"] == "ok"
 
 
-def test_verify_sources_stops_after_the_first_supporting_claim(monkeypatch):
-    calls = {"n": 0}
+def test_verify_sources_checks_every_claim_in_one_call():
+    judge = _LLM('{"1": [1], "2": [], "3": ["2"], "4": [1, 2]}')
+    docs = [Document(page_content="one"), Document(page_content="two")]
+    answer = "Leave is paid. Parking is free. Lunch is at noon. Desks are shared."
 
-    class Scripted:
-        def invoke(self, prompt):
-            calls["n"] += 1
-            return _Response("YES")
+    result = verify_sources(answer, docs, llm=judge)
 
-    monkeypatch.setattr("src.citation_verifier.get_llm", lambda: Scripted())
-    doc = Document(page_content="Annual leave is 20 days and sick leave is 10 days for staff members.")
-    answer = (
-        "Employees receive twenty days of paid annual leave. "
-        "Sick leave entitlement is ten days per year. "
-        "Overtime is paid at one and a half times."
-    )
-
-    result = verify_sources(answer, [doc])
-
-    assert result["verified_sources"] == [doc]
-    assert calls["n"] == 1
+    assert len(judge.prompts) == 1 and "4. Desks are shared." in judge.prompts[0]
+    assert result["unsupported_claims"] == ["Parking is free."]
+    assert result["claims"][3]["sources"] == [0, 1]
 
 
-def test_verify_sources_limits_claims(monkeypatch):
-    seen = []
+def test_verify_sources_limits_claims():
+    judge = _LLM('{"1": []}')
+    doc = Document(page_content="context")
+    result = verify_sources("First claim here. Second claim here. Third claim here.", [doc], max_claims=2, llm=judge)
 
-    class Scripted:
-        def invoke(self, prompt):
-            seen.append(prompt)
-            return _Response("NO")
+    assert "Third claim" not in judge.prompts[0]
+    assert result["unchecked_claims"] == 1
+    assert result["unsupported_claims"] == ["First claim here.", "Second claim here."]
 
-    monkeypatch.setattr("src.citation_verifier.get_llm", lambda: Scripted())
-    doc = Document(page_content="context " * 30)
-    answer = (
-        "Employees receive twenty days of paid annual leave. "
-        "Sick leave entitlement is ten days per year. "
-        "Overtime is paid at one and a half times. "
-        "Salary reviews happen every January for all staff."
-    )
 
-    result = verify_sources(answer, [doc], max_claims=2)
+@pytest.mark.parametrize("reply", ["YES", "", "{not json}", '{"1": "yes"}', '{"1": [true]}', '{"9": [1]}'])
+def test_malformed_reply_verifies_nothing(reply):
+    doc = Document(page_content="context")
+    result = verify_sources("Some claim here.", [doc], llm=_LLM(reply))
+    assert result["unverified_sources"] == [doc] and result["status"] == "error"
 
-    assert result["unverified_sources"] == [doc]
-    assert result["verification_rate"] == 0.0
-    assert len(seen) == 2
-    assert "Salary reviews happen every January for all staff." not in seen[0]
-    assert "Salary reviews happen every January for all staff." not in seen[1]
+
+def test_unknown_source_numbers_are_ignored():
+    doc = Document(page_content="context")
+    result = verify_sources("Some claim here.", [doc], llm=_LLM('{"1": [0, 7]}'))
+    assert result["verified_sources"] == [] and result["unsupported_claims"] == ["Some claim here."]
 
 
 def test_missing_sources_or_answer_skips_the_llm(monkeypatch):

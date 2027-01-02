@@ -2,10 +2,12 @@ from sentence_transformers import CrossEncoder
 from langchain_core.documents import Document
 from typing import List
 import os
+import threading
 
 RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 _reranker = None
+_reranker_lock = threading.Lock()
 
 
 def reranker_enabled() -> bool:
@@ -24,9 +26,10 @@ def get_reranker() -> CrossEncoder:
     First run downloads ~85MB model to local cache.
     """
     global _reranker
-    if _reranker is None:
-        _reranker = CrossEncoder(RERANKER_MODEL)
-    return _reranker
+    with _reranker_lock:
+        if _reranker is None:
+            _reranker = CrossEncoder(RERANKER_MODEL)
+        return _reranker
 
 
 def rerank(

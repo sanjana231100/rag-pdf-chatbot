@@ -1,6 +1,8 @@
 from langchain_community.document_loaders import PyPDFLoader
+from langchain_community.document_loaders.parsers.pdf import PyPDFParser
+from langchain_core.documents.base import Blob
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-import tempfile
+import io
 import os
 
 from src.hybrid_retriever import assign_chunk_ids
@@ -25,19 +27,13 @@ def load_and_split_pdf(file_source, table_aware=None):
     if table_aware is None:
         table_aware = table_aware_enabled()
 
-    upload_name = None
     if hasattr(file_source, "read"):
-        upload_name = getattr(file_source, "name", None)
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
-            tmp.write(file_source.read())
-            tmp_path = tmp.name
-        try:
-            if table_aware:
-                return _load_table_aware(tmp_path, upload_name or tmp_path)
-            loader = PyPDFLoader(tmp_path)
-            pages = loader.load()
-        finally:
-            os.unlink(tmp_path)
+        # Uploads are parsed in memory.
+        upload_name = getattr(file_source, "name", None) or "upload.pdf"
+        data = file_source.read()
+        if table_aware:
+            return _load_table_aware(io.BytesIO(data), upload_name)
+        pages = PyPDFParser().parse(Blob.from_data(data, path=upload_name))
     else:
         if table_aware:
             return _load_table_aware(file_source, file_source)
