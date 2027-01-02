@@ -19,6 +19,8 @@ On BEIR SciFact (300 queries, 5,183 documents), hybrid retrieval beats dense-onl
 
 A second retrieval run on TechQA-RAG-Eval (610 answerable queries, 5,000-document subset) did not show the same hybrid gain. Hybrid nDCG@10 was 0.648 versus 0.652 for dense-only, interval [-0.026, +0.018]. Keeping whole identifier tokens changed hybrid nDCG@10 by +0.002 on TechQA and +0.002 on SciFact. Both intervals include zero, so that tokenizer option stays off.
 
+Each upload now gets its own in-memory index and a random session ID, citation checks fail closed, and fusion matches chunks by a stable ID. With that ID, table-aware MRR@10 on the table QA set went from 0.739 to 0.757 ([`table_qa_20270102_020533`](eval/results/table_qa_20270102_020533.md)). See [Sessions and correctness](#sessions-and-correctness).
+
 ## Live demo
 
 [huggingface.co/spaces/sanjana231100/rag-pdf-chatbot](https://huggingface.co/spaces/sanjana231100/rag-pdf-chatbot)
@@ -78,9 +80,11 @@ OpenAPI is at http://localhost:8001/docs.
 |---|---|---|
 | POST | `/v1/ingest` | Index an uploaded PDF |
 | POST | `/v1/ask` | Ask a question |
-| GET | `/v1/documents` | List indexed documents |
+| GET | `/v1/documents?session_id=...` | Show the document for one session |
 | GET | `/v1/health` | Health check |
 | GET | `/docs` | OpenAPI docs |
+
+Send the `session_id` from `/v1/ingest` with each `/v1/ask` call. For the handbook, send `"mode": "kb"` without a `session_id` to start a conversation, then reuse the one returned.
 
 ```bash
 docker compose up
@@ -92,7 +96,7 @@ Compose starts the API on port 8001 and Streamlit on port 7860.
 pytest
 ```
 
-The suite mocks Groq and the reranker, and it does not download models.
+The suite mocks Groq and the reranker, and it does not download models. `tests/test_regressions.py` covers session isolation, citation checks and fusion IDs.
 
 ## Architecture
 
@@ -127,6 +131,14 @@ Upload a PDF, or query the handbook already in the index.
 | Streamlit | UI |
 | Docker | Image the Hugging Face Space runs |
 
+## Sessions and correctness
+
+- **Isolation.** Every upload is indexed in its own in-memory Chroma collection, and every conversation gets a random session ID. Uploads are not written to disk and do not survive a restart. The sample handbook is shared through a read-only view, and each visitor has separate chat history.
+- **Citations.** The judge reads the full chunk. A source is verified only after a clear YES. Judge errors and empty answers leave sources unverified, and short answers are checked whole.
+- **Fusion.** Chunks carry a stable `chunk_id`. Fusion used to match on the first 100 characters, which could merge different chunks that share an opening, such as parts of one split table.
+
+On the table QA set (`python eval/table_qa_eval.py`), table-aware MRR@10 moved from 0.739 to 0.757 and citation hit@1 from 0.607 to 0.643. Recall@5 stayed at 0.893, and the baseline scores did not change. The gain comes from one question (q25) moving from rank 2 to rank 1. Results: [`eval/results/table_qa_20270102_020533.md`](eval/results/table_qa_20270102_020533.md).
+
 ## How evaluation works
 
 `eval/retrieval_benchmark.py` runs the retrieval code above on BEIR SciFact, a public set with labeled relevant documents. The same 300 queries and 5,183 documents are scored for all six configs. Hybrid latency is dense plus BM25 plus fusion. Hybrid + rerank adds the cross-encoder on that fused list. The script does not call Groq. Paired bootstrap 95% intervals are stored with the point estimates. The handbook is one short PDF, too small for this comparison.
@@ -137,7 +149,7 @@ Upload a PDF, or query the handbook already in the index.
 python eval/retrieval_benchmark.py
 ```
 
-The tables above are from run `retrieval_benchmark_20261205_180035` (2026-12-05). Those files are unchanged.
+The tables above are from run `retrieval_benchmark_20261205_180035` (2026-12-05). Those files are unchanged. The SciFact and TechQA runs predate ID-based fusion and have not been rerun.
 
 A later SciFact check of hybrid with whole identifier tokens is in [`eval/results/scifact_whole_ids_20261230_030825.md`](eval/results/scifact_whole_ids_20261230_030825.md). Hybrid nDCG@10 stayed 0.701. Hybrid with whole IDs scored 0.703. The paired difference is +0.002, interval [-0.006, +0.010].
 
@@ -201,7 +213,7 @@ python scripts/download_table_pdfs.py
 python eval/table_qa_eval.py
 ```
 
-Run `table_qa_20261231_112312`:
+Run `table_qa_20261231_112312`, recorded before fusion used chunk IDs:
 
 | Chunking | Recall@5 | MRR@10 | Citation hit@1 | Citation hit@5 | Gold row intact |
 |---|---|---|---|---|---|

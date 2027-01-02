@@ -46,7 +46,7 @@ Answer with only YES or NO."""
 
     response = llm.invoke(prompt)
     answer = response.content.strip().upper()
-    return answer.startswith("YES")
+    return re.match(r"YES\b", answer) is not None
 
 
 def extract_claims(answer: str) -> List[str]:
@@ -73,7 +73,8 @@ def verify_sources(
     Verify which source documents actually support the answer.
 
     For each source document, checks if it supports at least one
-    claim in the answer. Only returns verified sources.
+    claim in the answer. The judge sees the full chunk. A source counts as
+    verified only after a clear YES, so errors leave it unverified.
 
     Args:
         answer           : the LLM's answer string
@@ -86,22 +87,30 @@ def verify_sources(
             "unverified_sources" : list of Documents that don't support the answer
             "verification_rate"  : float — % of sources that are verified
     """
-    if not source_documents or not answer:
+    if not source_documents:
         return {
             "verified_sources": source_documents,
             "unverified_sources": [],
             "verification_rate": 1.0
         }
 
-    llm = get_llm()
-    claims = extract_claims(answer)[:max_claims]
-
-    if not claims:
+    def none_verified():
         return {
-            "verified_sources": source_documents,
-            "unverified_sources": [],
-            "verification_rate": 1.0
+            "verified_sources": [],
+            "unverified_sources": list(source_documents),
+            "verification_rate": 0.0
         }
+
+    if not answer or not answer.strip():
+        return none_verified()
+
+    # Short answers such as "20 days." are checked whole.
+    claims = extract_claims(answer)[:max_claims] or [answer.strip()]
+
+    try:
+        llm = get_llm()
+    except Exception:
+        return none_verified()
 
     verified = []
     unverified = []
@@ -110,11 +119,11 @@ def verify_sources(
         is_supported = False
         for claim in claims:
             try:
-                if verify_citation(claim, doc.page_content[:500], llm):
+                if verify_citation(claim, doc.page_content, llm):
                     is_supported = True
                     break
             except Exception:
-                is_supported = True
+                # Stop here so an outage does not multiply failed calls.
                 break
 
         if is_supported:

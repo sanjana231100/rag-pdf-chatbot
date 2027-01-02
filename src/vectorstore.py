@@ -2,6 +2,7 @@ from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 import tempfile
 import os
+import uuid
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 KB_COLLECTION = "knowledge_base"
@@ -31,7 +32,6 @@ def resolve_persist_dir(env_var, folder_name):
     return os.path.join(tempfile.gettempdir(), folder_name)
 
 
-CHROMA_DIR = resolve_persist_dir("CHROMA_DIR", "chroma_db")
 KB_CHROMA_DIR = resolve_persist_dir("KB_CHROMA_DIR", "chroma_kb")
 
 
@@ -49,21 +49,47 @@ def get_embedder():
 
 def build_vectorstore(chunks):
     """
-    Build a ChromaDB vectorstore from a list of Document chunks.
-    Used for personal document mode (user uploads a PDF).
+    Build a private in-memory ChromaDB collection for one upload.
+    Every call gets its own collection, so uploads never mix and nothing
+    a visitor uploads is written to disk.
     """
     embedder = get_embedder()
     vectorstore = Chroma.from_documents(
         documents=chunks,
         embedding=embedder,
-        persist_directory=CHROMA_DIR
+        collection_name=f"upload_{uuid.uuid4().hex}"
     )
     return vectorstore
 
 
+def drop_vectorstore(vectorstore):
+    """Free an upload's collection. The shared knowledge base is left alone."""
+    if isinstance(vectorstore, Chroma):
+        try:
+            vectorstore.delete_collection()
+        except Exception:
+            pass
+
+
+class ReadOnlyStore:
+    """Read-only view of the shared knowledge base."""
+
+    def __init__(self, store):
+        self._store = store
+
+    def similarity_search(self, query, k=4):
+        return self._store.similarity_search(query, k=k)
+
+    def similarity_search_with_score(self, query, k=4):
+        return self._store.similarity_search_with_score(query, k=k)
+
+    def get(self):
+        return self._store.get()
+
+
 def load_knowledge_base():
     """
-    Load the pre-indexed knowledge base ChromaDB collection.
+    Load a read-only view of the pre-indexed knowledge base collection.
     Returns None if the knowledge base hasn't been seeded yet.
     """
     if not os.path.exists(KB_CHROMA_DIR):
@@ -79,7 +105,7 @@ def load_knowledge_base():
         count = vectorstore._collection.count()
         if count == 0:
             return None
-        return vectorstore
+        return ReadOnlyStore(vectorstore)
     except Exception:
         return None
 

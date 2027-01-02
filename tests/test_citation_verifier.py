@@ -117,38 +117,4 @@ def test_missing_sources_or_answer_skips_the_llm(monkeypatch):
     docs = [Document(page_content="Annual leave is twenty days for employees.")]
 
     assert verify_sources("answer", [])["verification_rate"] == 1.0
-    assert verify_sources("", docs)["verified_sources"] == docs
-
-
-def test_short_answer_is_returned_without_claim_checks(monkeypatch):
-    calls = {"n": 0}
-
-    class _Idle:
-        def invoke(self, _prompt):
-            calls["n"] += 1
-            return _Response("NO")
-
-    monkeypatch.setattr("src.citation_verifier.get_llm", lambda: _Idle())
-    docs = [Document(page_content="Annual leave is twenty days for employees.")]
-
-    result = verify_sources("Too short.", docs)
-
-    assert result["verified_sources"] == docs
-    assert result["verification_rate"] == 1.0
-    assert calls["n"] == 0
-
-
-def test_verifier_exception_counts_the_source_as_supported(monkeypatch):
-    class Exploding:
-        def invoke(self, _prompt):
-            raise RuntimeError("groq down")
-
-    monkeypatch.setattr("src.citation_verifier.get_llm", lambda: Exploding())
-    doc = Document(page_content="Annual leave is twenty days for full-time employees.")
-    answer = "Employees receive twenty days of paid annual leave."
-
-    result = verify_sources(answer, [doc])
-
-    assert result["verified_sources"] == [doc]
-    assert result["unverified_sources"] == []
-    assert result["verification_rate"] == 1.0
+    assert verify_sources("", docs)["unverified_sources"] == docs

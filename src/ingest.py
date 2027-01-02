@@ -3,6 +3,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 import tempfile
 import os
 
+from src.hybrid_retriever import assign_chunk_ids
 from src.table_ingest import extract_table_aware_chunks, table_aware_enabled
 
 
@@ -64,7 +65,7 @@ def _split_pages(pages):
     for chunk in chunks:
         chunk.metadata["page"] = chunk.metadata.get("page", 0) + 1
 
-    return chunks
+    return assign_chunk_ids(chunks)
 
 
 def _load_table_aware(path, source_name):
@@ -74,4 +75,4 @@ def _load_table_aware(path, source_name):
             "Could not extract text from this PDF. "
             "It may be a scanned document — only text-based PDFs are supported."
         )
-    return chunks
+    return assign_chunk_ids(chunks)
