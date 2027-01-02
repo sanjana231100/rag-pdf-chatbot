@@ -1,9 +1,11 @@
 import streamlit as st
+import hashlib
 import os
 from src.ingest import load_and_split_pdf
 from src.table_ingest import citation_label
-from src.vectorstore import build_vectorstore, load_knowledge_base
-from src.rag_chain import build_rag_chain, ask, store
+from src.hybrid_retriever import chunk_key
+from src.vectorstore import build_vectorstore, drop_vectorstore, load_knowledge_base
+from src.rag_chain import build_rag_chain, ask, drop_session, new_session_id
 from src.confidence import score_retrieval_confidence, should_fallback, build_fallback_response
 from src.citation_verifier import verify_sources
 from src.reranker import reranker_enabled
@@ -19,31 +21,30 @@ st.caption("RAG with hybrid search, optional cross-encoder reranking, and citati
 
 
 def render_sources(sources, unverified=None):
-    if not sources:
-        return
     seen = set()
     unique_sources = []
     for doc in sources:
-        key = (doc.metadata.get("source"), doc.metadata.get("page"), doc.page_content[:50])
+        key = chunk_key(doc)
         if key not in seen:
             seen.add(key)
             unique_sources.append(doc)
 
-    with st.expander(f"✅ Verified sources ({len(unique_sources)} chunks)"):
-        for i, doc in enumerate(unique_sources):
-            if doc.metadata.get("chunk_type") == "table":
-                st.markdown(f"**{citation_label(doc.metadata)}**")
-            else:
-                source = os.path.basename(doc.metadata.get("source", "unknown"))
-                page = doc.metadata.get("page", "?")
-                st.markdown(f"**{source} — page {page}**")
-            st.caption(doc.page_content[:350] + "...")
-            if i < len(unique_sources) - 1:
-                st.divider()
+    if unique_sources:
+        with st.expander(f"✅ Verified sources ({len(unique_sources)} chunks)"):
+            for i, doc in enumerate(unique_sources):
+                if doc.metadata.get("chunk_type") == "table":
+                    st.markdown(f"**{citation_label(doc.metadata)}**")
+                else:
+                    source = os.path.basename(doc.metadata.get("source", "unknown"))
+                    page = doc.metadata.get("page", "?")
+                    st.markdown(f"**{source} — page {page}**")
+                st.caption(doc.page_content[:350] + "...")
+                if i < len(unique_sources) - 1:
+                    st.divider()
 
     if unverified:
         with st.expander(f"⚠️ Unverified sources ({len(unverified)} chunks)"):
-            st.caption("Retrieved but don't directly support the answer.")
+            st.caption("Retrieved, but support for the answer could not be confirmed.")
             for doc in unverified:
                 if doc.metadata.get("chunk_type") == "table":
                     st.markdown(f"**{citation_label(doc.metadata)}**")
@@ -67,6 +68,27 @@ def render_confidence_bar(confidence):
     st.caption(f":{color}[Retrieval confidence: {confidence:.0%} ({label})]")
 
 
+def end_session():
+    """Drop this visitor's history and private index."""
+    drop_session(st.session_state.get("session_id"))
+    drop_vectorstore(st.session_state.get("vectorstore"))
+    for key in ("vectorstore", "chunks", "chain", "processed_file", "file_digest",
+                "session_id", "active_mode", "kb_loaded"):
+        st.session_state.pop(key, None)
+    st.session_state.messages = []
+    st.session_state.source_history = []
+
+
+def start_session(vectorstore, chunks, chain, name, active_mode):
+    end_session()
+    st.session_state.vectorstore = vectorstore
+    st.session_state.chunks = chunks
+    st.session_state.chain = chain
+    st.session_state.processed_file = name
+    st.session_state.active_mode = active_mode
+    st.session_state.session_id = new_session_id()
+
+
 with st.sidebar:
     st.header("Mode")
     mode = st.radio(
@@ -85,37 +107,36 @@ with st.sidebar:
             help="Text-based PDFs only."
         )
 
+        if st.session_state.get("active_mode") == "kb":
+            end_session()
+
         if uploaded_file is not None:
-            if "processed_file" not in st.session_state or \
-                    st.session_state.processed_file != uploaded_file.name or \
-                    st.session_state.get("active_mode") != "personal":
+            digest = hashlib.sha256(uploaded_file.getvalue()).hexdigest()
+            if st.session_state.get("file_digest") != digest or \
+                    st.session_state.get("processed_file") != uploaded_file.name:
+                end_session()
 
                 with st.spinner("Reading and chunking PDF..."):
                     try:
                         chunks = load_and_split_pdf(uploaded_file)
-                        st.session_state.chunks = chunks
                     except ValueError as e:
                         st.error(str(e))
                         st.stop()
+                for chunk in chunks:
+                    chunk.metadata["source"] = uploaded_file.name
 
                 with st.spinner("Building vector store and BM25 index..."):
-                    vectorstore = build_vectorstore(st.session_state.chunks)
-                    st.session_state.vectorstore = vectorstore
+                    vectorstore = build_vectorstore(chunks)
 
                 with st.spinner("Initialising hybrid RAG chain..."):
-                    chain = build_rag_chain(
-                        st.session_state.vectorstore,
-                        st.session_state.chunks
-                    )
-                    st.session_state.chain = chain
+                    try:
+                        chain = build_rag_chain(vectorstore, chunks)
+                    except Exception:
+                        drop_vectorstore(vectorstore)
+                        raise
 
-                st.session_state.processed_file = uploaded_file.name
-                st.session_state.messages = []
-                st.session_state.source_history = []
-                st.session_state.active_mode = "personal"
-
-                if uploaded_file.name in store:
-                    del store[uploaded_file.name]
+                start_session(vectorstore, chunks, chain, uploaded_file.name, "personal")
+                st.session_state.file_digest = digest
 
                 st.success(f"Ready! {len(chunks)} chunks indexed.")
 
@@ -150,14 +171,9 @@ with st.sidebar:
                         kb_chunks_raw["metadatas"]
                     )
                 ]
-                st.session_state.vectorstore = kb_vectorstore
-                st.session_state.chunks = chunks
-                st.session_state.chain = build_rag_chain(kb_vectorstore, chunks)
-                st.session_state.processed_file = "knowledge_base"
-                st.session_state.messages = []
-                st.session_state.source_history = []
+                chain = build_rag_chain(kb_vectorstore, chunks)
+                start_session(kb_vectorstore, chunks, chain, "knowledge_base", "kb")
                 st.session_state.kb_loaded = True
-                st.session_state.active_mode = "kb"
                 st.success(f"Loaded — {len(chunks)} chunks ready.")
 
         if st.session_state.get("kb_loaded"):
@@ -179,9 +195,7 @@ with st.sidebar:
     if st.button("Clear conversation", use_container_width=True):
         st.session_state.messages = []
         st.session_state.source_history = []
-        if "processed_file" in st.session_state:
-            if st.session_state.processed_file in store:
-                del store[st.session_state.processed_file]
+        drop_session(st.session_state.get("session_id"))
         st.rerun()
 
 if "messages" not in st.session_state:
@@ -238,7 +252,7 @@ if question := st.chat_input("Ask something about your document..."):
                 result = ask(
                     st.session_state.chain,
                     question,
-                    session_id=st.session_state.processed_file
+                    session_id=st.session_state.session_id
                 )
                 result["confidence"] = confidence
                 debug_info["chunks_retrieved"] = len(result.get("source_documents", []))

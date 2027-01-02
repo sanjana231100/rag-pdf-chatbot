@@ -81,17 +81,6 @@ def test_rrf_boosts_docs_in_both_lists_and_respects_top_n():
     assert [doc.metadata["name"] for doc in fused] == ["leave", "lunch"]
 
 
-def test_rrf_collapses_docs_with_the_same_hundred_char_prefix():
-    shared = "A" * 100
-    first = _doc(shared + " unique-one", id=1)
-    second = _doc(shared + " unique-two", id=2)
-
-    fused = reciprocal_rank_fusion([first], [(second, 1.0)], top_n=5)
-
-    assert len(fused) == 1
-    assert fused[0].metadata["id"] == 2
-
-
 def test_hybrid_search_fuses_dense_and_bm25():
     chunks = [LUNCH, LEAVE, SICK]
 

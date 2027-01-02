@@ -97,11 +97,11 @@ def test_ingest_indexes_pdf_and_lists_it(client, monkeypatch):
     assert response.status_code == 200
     body = response.json()
     assert body["chunks"] == 1
-    assert body["session_id"] == "my_notes.pdf"
+    session_id = body["session_id"]
 
-    listed = client.get("/v1/documents")
+    listed = client.get("/v1/documents", params={"session_id": session_id})
     assert listed.status_code == 200
-    assert listed.json() == [{"name": "my notes.pdf", "chunks": 1, "session_id": "my_notes.pdf"}]
+    assert listed.json() == [{"name": "my notes.pdf", "chunks": 1, "session_id": session_id}]
 
 
 def test_ingest_rejects_non_pdf(client):
@@ -120,7 +120,7 @@ def test_ingest_unreadable_pdf_is_422(client, monkeypatch):
 
 def test_knowledge_base_missing_is_404(client, monkeypatch):
     monkeypatch.setattr("api.main.load_knowledge_base", lambda: None)
-    response = client.post("/v1/ask", json={"question": "leave?", "session_id": "kb", "mode": "kb"})
+    response = client.post("/v1/ask", json={"question": "leave?", "mode": "kb"})
     assert response.status_code == 404
 
 
@@ -149,12 +149,13 @@ def test_knowledge_base_ask_builds_a_session(client, monkeypatch):
         lambda answer, docs: {"verified_sources": docs, "unverified_sources": [], "verification_rate": 1.0},
     )
 
-    response = client.post("/v1/ask", json={"question": "annual leave", "session_id": "kb-user", "mode": "kb"})
+    response = client.post("/v1/ask", json={"question": "annual leave", "mode": "kb"})
 
     assert response.status_code == 200
     assert response.json()["answer"] == "20 days"
-    assert _sessions["kb-user"]["mode"] == "kb"
-    assert len(_sessions["kb-user"]["chunks"]) == 1
+    session = _sessions[response.json()["session_id"]]
+    assert session["mode"] == "kb"
+    assert len(session["chunks"]) == 1
 
 
 def test_doc_to_source_defaults_missing_metadata():

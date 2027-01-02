@@ -9,7 +9,6 @@ services:
     environment:
       - GROQ_API_KEY=${GROQ_API_KEY}
     volumes:
-      - chroma_data:/home/user/chroma_db
       - chroma_kb:/home/user/chroma_kb
     command: uvicorn api.main:app --host 0.0.0.0 --port 8001
     healthcheck:
@@ -26,7 +25,6 @@ services:
     environment:
       - GROQ_API_KEY=${GROQ_API_KEY}
     volumes:
-      - chroma_data:/home/user/chroma_db
       - chroma_kb:/home/user/chroma_kb
     command: streamlit run app.py --server.port=7860 --server.address=0.0.0.0
     depends_on:
@@ -34,5 +32,4 @@ services:
         condition: service_healthy
 
 volumes:
-  chroma_data:
   chroma_kb:

@@ -1,6 +1,7 @@
 from rank_bm25 import BM25Okapi
 from langchain_core.documents import Document
 from typing import List, Optional
+import hashlib
 import re
 import numpy as np
 import snowballstemmer
@@ -81,6 +82,37 @@ def bm25_search(
     return results
 
 
+_ID_FIELDS = ("source", "page", "table_index", "row_start", "row_end")
+
+
+def _digest(*parts) -> str:
+    return hashlib.sha256("\x1f".join(str(p) for p in parts).encode("utf-8")).hexdigest()[:24]
+
+
+def assign_chunk_ids(chunks: List[Document]) -> List[Document]:
+    """
+    Give each chunk a stable id from its position and text.
+    The source path is left out because uploads are read from temp files.
+    """
+    for i, chunk in enumerate(chunks):
+        chunk.metadata["chunk_id"] = _digest(i, chunk.metadata.get("page"), chunk.page_content)
+    return chunks
+
+
+def chunk_key(doc: Document) -> str:
+    """
+    Identity of a chunk for fusion. Uses chunk_id, then doc_id for eval
+    corpora. Indexes built before chunk ids existed fall back to a hash of
+    the location and the full text. Document.id is ignored because Chroma
+    assigns its own random ids.
+    """
+    meta = doc.metadata or {}
+    for field in ("chunk_id", "doc_id"):
+        if meta.get(field) is not None:
+            return f"{field}:{meta[field]}"
+    return "hash:" + _digest(*(meta.get(f) for f in _ID_FIELDS), doc.page_content)
+
+
 def reciprocal_rank_fusion(
     semantic_results: List[Document],
     bm25_results: List[tuple],
@@ -106,12 +138,12 @@ def reciprocal_rank_fusion(
     doc_map = {}
 
     for rank, doc in enumerate(semantic_results):
-        key = doc.page_content[:100]
+        key = chunk_key(doc)
         rrf_scores[key] = rrf_scores.get(key, 0) + 1 / (k + rank + 1)
         doc_map[key] = doc
 
     for rank, (doc, _) in enumerate(bm25_results):
-        key = doc.page_content[:100]
+        key = chunk_key(doc)
         rrf_scores[key] = rrf_scores.get(key, 0) + 1 / (k + rank + 1)
         doc_map[key] = doc
 
